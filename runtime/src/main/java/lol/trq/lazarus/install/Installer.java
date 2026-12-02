@@ -25,10 +25,16 @@ import javax.swing.UIManager;
  * </pre>
  */
 public final class Installer {
-    static final String PROFILE_NAME = "Forge 1.8.9 (Lazarus)";
-    static final String PROFILE_NAME_LWJGL3 = "Forge 1.8.9 (Lazarus, LWJGL 3)";
+    private static final String NO_FORGE =
+            "Install Forge 1.8.9 (11.15.1.2318) or Forge 1.7.10 (10.13.4.1614) with its installer";
 
     private Installer() {}
+
+    /** {@return the launcher profile's display name, such as {@code Forge 1.8.9 (Lazarus)}} */
+    static String profileName(String forgeId, boolean lwjgl3) {
+        String minecraft = VanillaInstall.minecraftVersion(forgeId);
+        return "Forge" + (minecraft != null ? " " + minecraft : "") + (lwjgl3 ? " (Lazarus, LWJGL 3)" : " (Lazarus)");
+    }
 
     /**
      * Runs the installer.
@@ -77,14 +83,13 @@ public final class Installer {
         if (forge == null) {
             List<String> found = install.forgeVersions();
             if (found.isEmpty()) {
-                System.err.println("No Forge 1.8.9 installation in " + dir
-                        + ". Install Forge 1.8.9 (11.15.1.2318) with its installer, then run this again.");
+                System.err.println("No Forge installation in " + dir + ". " + NO_FORGE + ", then run this again.");
                 System.exit(1);
             }
             forge = found.get(0);
         }
-        String name = lwjgl3 ? PROFILE_NAME_LWJGL3 : PROFILE_NAME;
-        System.out.println(install.install(forge, name, memory, lwjgl3).describe());
+        System.out.println(install.install(forge, profileName(forge, lwjgl3), memory, lwjgl3)
+                .describe());
     }
 
     private static void gui() throws Exception {
@@ -96,10 +101,10 @@ public final class Installer {
         refresh(dirField, forgeBox);
         dirField.addActionListener(e -> refresh(dirField, forgeBox));
         JPanel panel = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
-        panel.add(new JLabel("Runs Minecraft Forge 1.8.9 on Java 17 and newer."));
+        panel.add(new JLabel("Runs Minecraft Forge 1.8.9 and 1.7.10 on Java 17 and newer."));
         panel.add(new JLabel("Minecraft directory:"));
         panel.add(dirField);
-        panel.add(new JLabel("Forge 1.8.9 installation:"));
+        panel.add(new JLabel("Forge installation:"));
         panel.add(forgeBox);
         javax.swing.JCheckBox lwjgl3Box = new javax.swing.JCheckBox(
                 "Use LWJGL 3 (needed on Apple silicon Macs)",
@@ -115,17 +120,14 @@ public final class Installer {
         Object forge = forgeBox.getSelectedItem();
         if (forge == null) {
             JOptionPane.showMessageDialog(
-                    null,
-                    "No Forge 1.8.9 installation found.\nInstall Forge 1.8.9 (11.15.1.2318) with its installer first.",
-                    title,
-                    JOptionPane.ERROR_MESSAGE);
+                    null, "No Forge installation found.\n" + NO_FORGE + " first.", title, JOptionPane.ERROR_MESSAGE);
             return;
         }
         try {
             VanillaInstall install =
                     new VanillaInstall(Path.of(dirField.getText().trim()), selfJar(), version());
             boolean lwjgl3 = lwjgl3Box.isSelected();
-            String result = install.install(forge.toString(), lwjgl3 ? PROFILE_NAME_LWJGL3 : PROFILE_NAME, 2048, lwjgl3)
+            String result = install.install(forge.toString(), profileName(forge.toString(), lwjgl3), 2048, lwjgl3)
                     .describe();
             JOptionPane.showMessageDialog(null, result, title, JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
@@ -146,13 +148,13 @@ public final class Installer {
 
     static String usage() {
         return """
-                Lazarus %s: runs Minecraft Forge 1.8.9 on Java 17 and newer.
+                Lazarus %s: runs Minecraft Forge 1.8.9 and 1.7.10 on Java 17 and newer.
 
                 usage:
                   java -jar lol.trq.lazarus.jar                 open the installer window
                   java -jar lol.trq.lazarus.jar install [options]
                       --dir <path>      the launcher's game directory (default: %s)
-                      --forge <id>      the Forge version to build on (default: newest 1.8.9 Forge found)
+                      --forge <id>      the Forge version to build on (default: newest Forge found, 1.8.9 before 1.7.10)
                       --memory <MB>     maximum heap for the profile (default: 2048)
                       --lwjgl3          run on LWJGL 3 (needed on Apple silicon); a separate profile
                   java -jar lol.trq.lazarus.jar prism         print a Prism Launcher / MultiMC component
@@ -179,7 +181,7 @@ public final class Installer {
     }
 
     /**
-     * Builds a Prism Launcher / MultiMC component that adds Lazarus to a Forge 1.8.9 instance. The jar is looked up
+     * Builds a Prism Launcher / MultiMC component that adds Lazarus to a Forge 1.8.9 or 1.7.10 instance. The jar is looked up
      * in the instance's {@code libraries} folder.
      *
      * @param version the Lazarus version

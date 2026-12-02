@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 import lol.trq.lazarus.launch.Bootstrap;
 
 /**
- * Installs Lazarus into the official Minecraft Launcher's directory on top of an installed Forge 1.8.9.
+ * Installs Lazarus into the official Minecraft Launcher's directory on top of an installed Forge 1.8.9 or 1.7.10.
  *
  * <p>It copies the Lazarus jar into {@code libraries/}, writes a version that inherits the Forge version and swaps in
  * the Lazarus main class and a modern Java runtime, and adds a launcher profile that passes the agent and JVM flags.
@@ -34,6 +34,9 @@ public final class VanillaInstall {
 
     static final int RUNTIME_MAJOR = 21;
     static final String MAIN_CLASS = "lol.trq.lazarus.launch.Lazarus";
+
+    /** The Minecraft versions whose Forge Lazarus runs. */
+    static final List<String> SUPPORTED = List.of("1.8.9", "1.7.10");
 
     private static final Gson GSON =
             new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -69,7 +72,7 @@ public final class VanillaInstall {
         return Path.of(home, ".minecraft");
     }
 
-    /** {@return the installed Forge 1.8.9 version ids, newest build first} */
+    /** {@return the installed Forge 1.8.9 and 1.7.10 version ids, newest first} */
     public List<String> forgeVersions() throws IOException {
         Path versions = minecraftDir.resolve("versions");
         if (!Files.isDirectory(versions)) {
@@ -79,7 +82,7 @@ public final class VanillaInstall {
         try (Stream<Path> dirs = Files.list(versions)) {
             for (Path dir : dirs.toList()) {
                 String id = dir.getFileName().toString();
-                if (id.startsWith("1.8.9-forge")
+                if (minecraftVersion(id) != null
                         && !id.endsWith("-lazarus")
                         && Files.isRegularFile(dir.resolve(id + ".json"))) {
                     found.add(id);
@@ -88,6 +91,21 @@ public final class VanillaInstall {
         }
         found.sort((a, b) -> b.compareTo(a));
         return found;
+    }
+
+    /**
+     * {@return the Minecraft version a Forge version id is for, or null if Lazarus does not support it}
+     *
+     * @param forgeId a version id, such as {@code 1.8.9-forge1.8.9-11.15.1.2318-1.8.9} or {@code
+     *     1.7.10-Forge10.13.4.1614-1.7.10}
+     */
+    public static String minecraftVersion(String forgeId) {
+        for (String minecraft : SUPPORTED) {
+            if (forgeId.regionMatches(true, 0, minecraft + "-forge", 0, minecraft.length() + 6)) {
+                return minecraft;
+            }
+        }
+        return null;
     }
 
     /**
@@ -124,7 +142,7 @@ public final class VanillaInstall {
         Path forgeJson = minecraftDir.resolve("versions").resolve(forgeId).resolve(forgeId + ".json");
         if (!Files.isRegularFile(forgeJson)) {
             throw new IOException("Forge version " + forgeId + " is not installed in " + minecraftDir
-                    + ". Install Forge 1.8.9 with its installer first.");
+                    + ". Install Forge 1.8.9 or 1.7.10 with its installer first.");
         }
 
         String libraryPath = "lol/trq/lazarus/lol.trq.lazarus/" + version + "/lol.trq.lazarus-" + version + ".jar";
