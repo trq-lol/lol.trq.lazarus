@@ -5,9 +5,9 @@ can reach; this page lists them and what it does about each.
 
 ## Log4Shell (CVE-2021-44228, CVE-2021-45046, CVE-2021-45105)
 
-Minecraft 1.8.9 and 1.7.10 ship Log4j **2.0-beta9**, the first version affected. Log4j expands `${...}` lookups inside logged
-messages, so any text that reaches the log (chat from a server, a player name, a sign) is evaluated. That enabled
-remote code execution through `${jndi:ldap://...}` and a recursive-lookup crash.
+Minecraft 1.8.9 and 1.7.10 ship Log4j **2.0-beta9**, the first version affected. Log4j expands `${...}` lookups inside
+logged messages, so any text that reaches the log (chat from a server, a player name, a sign) is evaluated. That
+enabled remote code execution through `${jndi:ldap://...}` and a recursive-lookup crash.
 
 Lazarus patches Log4j as it loads:
 
