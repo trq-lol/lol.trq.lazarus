@@ -166,6 +166,13 @@ class PatchesTest {
     }
 
     @Test
+    void openAlCallsWithNoDeviceAreRedirectedInTheSoundLibrary() {
+        for (String call : List.of("alListenerf", "alGetError")) {
+            assertTrue(Lwjgl3Patches.all().stream().anyMatch(p -> p.name().equals("lwjgl3-openal-no-device-" + call)));
+        }
+    }
+
+    @Test
     void patchesCoverBothFmlGenerations() {
         for (String root : List.of("net/minecraftforge/fml/", "cpw/mods/fml/")) {
             for (String target : List.of(

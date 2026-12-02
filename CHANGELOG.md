@@ -15,6 +15,11 @@ project uses [Semantic Versioning](https://semver.org/).
 - The installer lists Forge 1.7.10 versions and names the profile after the Minecraft version.
 - The harness boots either version: `-Pmc=1.7.10`.
 
+### Fixed
+
+- On LWJGL 3 with no audio device, Minecraft 1.7.10's sound library no longer throws when it sets the master volume
+  on an OpenAL that never opened; the call is skipped, as it had no effect on LWJGL 2.
+
 ### Changed
 
 - `org.objectweb.asm` is always excluded from the launch class loader. Forge 1.8.9 already asked for this; 1.7.10
