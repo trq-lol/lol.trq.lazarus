@@ -43,8 +43,13 @@ final class Lwjgl3Patches {
             {"glVertexPointer", "(II" + FB + ")V"},
             {"glColorPointer", "(IZI" + BB + ")V"},
             {"glNormalPointer", "(I" + BB + ")V"},
+            {"glNormalPointer", "(I" + FB + ")V"},
             {"glTexCoordPointer", "(II" + FB + ")V"},
             {"glTexCoordPointer", "(IILjava/nio/ShortBuffer;)V"},
+        }));
+        patches.add(aliases("org/lwjgl/opengl/ARBVertexShader", GL2, "ARBVertexShader", new String[][] {
+            {"glVertexAttribPointerARB", "(IIZI" + FB + ")V"},
+            {"glVertexAttribPointerARB", "(IIZZILjava/nio/ShortBuffer;)V"}
         }));
         patches.add(aliases("org/lwjgl/opengl/ARBOcclusionQuery", GL2, "ARBOcclusionQuery", new String[][] {
             {"glGetQueryObjectuARB", "(II" + IB + ")V"}

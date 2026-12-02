@@ -349,6 +349,46 @@ public final class CoreGl {
         a.normalize = normalized;
     }
 
+    public static void glVertexAttribPointerARB(int index, int size, boolean normalized, int stride, FloatBuffer data) {
+        attribView(index, size, GL_FLOAT, normalized, stride, data);
+    }
+
+    public static void glVertexAttribPointerARB(
+            int index, int size, boolean unsigned, boolean normalized, int stride, ShortBuffer data) {
+        attribView(index, size, unsigned ? GL11C.GL_UNSIGNED_SHORT : GL_SHORT, normalized, stride, data);
+    }
+
+    public static void glVertexAttribPointerARB(
+            int index, int size, int type, boolean normalized, int stride, long offset) {
+        glVertexAttribPointer(index, size, type, normalized, stride, offset);
+    }
+
+    public static void glEnableVertexAttribArrayARB(int index) {
+        glEnableVertexAttribArray(index);
+    }
+
+    public static void glDisableVertexAttribArrayARB(int index) {
+        glDisableVertexAttribArray(index);
+    }
+
+    private static void attribView(int index, int size, int type, boolean normalized, int stride, Buffer data) {
+        flush();
+        if (!emulatesGeneric(index)) {
+            bindArrayBuffer(0);
+            GL20C.nglVertexAttribPointer(
+                    index,
+                    size,
+                    type,
+                    normalized,
+                    stride,
+                    MemoryUtil.memAddress0(data) + (long) data.position() * typeSize(type));
+            return;
+        }
+        Array a = generic(index);
+        viewPointer(a, size, type, stride, data);
+        a.normalize = normalized;
+    }
+
     public static void glVertexAttribPointer(
             int index, int size, int type, boolean normalized, int stride, long offset) {
         flush();
@@ -1247,6 +1287,11 @@ public final class CoreGl {
     public static void glColorPointer(int size, boolean unsigned, int stride, ByteBuffer pointer) {
         flush();
         pointer(b().colorArray, size, unsigned ? GL11C.GL_UNSIGNED_BYTE : GL11C.GL_BYTE, stride, pointer, 0);
+    }
+
+    public static void glNormalPointer(int stride, FloatBuffer pointer) {
+        flush();
+        viewPointer(b().normalArray, 3, GL_FLOAT, stride, pointer);
     }
 
     public static void glNormalPointer(int stride, ByteBuffer pointer) {
