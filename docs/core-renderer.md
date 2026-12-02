@@ -1,7 +1,7 @@
 # Core renderer
 
-Minecraft 1.8.9 was written for legacy OpenGL: immediate mode, display lists, matrix stacks, fixed-function fog and
-lighting, and GLSL 1.20. The core renderer runs it on an OpenGL 4.1 core profile instead, the modern OpenGL every
+Minecraft 1.8.9 and 1.7.10 were written for legacy OpenGL: immediate mode, display lists, matrix stacks, fixed-function fog and
+lighting, and GLSL 1.20. The core renderer runs them on an OpenGL 4.1 core profile instead, the modern OpenGL every
 current driver supports.
 
 On macOS this matters most. Apple gives legacy programs OpenGL 2.1 and GLSL 1.20, and nothing newer, so the game and
