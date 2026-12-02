@@ -29,7 +29,9 @@ Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
 | 25 | 3 | core, with the hurt tint | ✔ | ✔ | ✔ | macOS 26.5, Apple M2 |
 
 The core renderer's output matches the legacy renderer's in a screenshot of the same world. No driver errors were
-reported on either machine. Not yet run on 1.7.10: OptiFine, shader packs, and a hardware GPU on Windows.
+reported on either machine. The profiles the installer writes for Forge 1.7.10, on LWJGL 2 and on LWJGL 3, were
+launched with `runProfile` from a directory whose path contains a space. Not yet run on 1.7.10: OptiFine, shader
+packs, and a hardware GPU on Windows.
 
 The core renderer (the LWJGL 3 default, see [core renderer](core-renderer.md)) boots into a world with no driver
 errors on Windows (NVIDIA), Linux (Mesa, in CI) and macOS (Apple M2), with OptiFine and with the BSL, Complementary
