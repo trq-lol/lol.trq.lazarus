@@ -85,7 +85,7 @@ publishing {
             artifact tasks.named('sourcesJar')
             pom {
                 name = 'lol.trq.lazarus'
-                description = 'A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and security patches.'
+                description = 'A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJGL 3 and security patches.'
                 licenses {
                     license {
                         name = 'GNU Lesser General Public License v3.0 or later'
