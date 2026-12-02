@@ -25,17 +25,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Development launcher: downloads Minecraft 1.8.9 and Forge, builds the class path, and boots the game on a chosen
+ * Development launcher: downloads Minecraft and Forge, builds the class path, and boots the game on a chosen
  * JDK, either the stock way (LaunchWrapper, Java 8) or through Lazarus.
  *
- * <p>Arguments are {@code key=value} pairs: {@code java} (path to a java executable, required), {@code mode} ({@code
+ * <p>Arguments are {@code key=value} pairs: {@code java} (path to a java executable, required), {@code mc} (the
+ * Minecraft version, {@code 1.8.9} by default), {@code mode} ({@code
  * lazarus} or {@code stock}), {@code runtime} (the Lazarus runtime jar), {@code extra} (extra class path jars,
  * separated by the path separator), {@code mods} (jars copied into the mods directory), {@code cache}, {@code
  * gameDir}, {@code timeout} (seconds; 0, or {@code -Dlazarus.smoke.stay=true} in {@code jvmArgs}, waits forever).
  */
 public final class DevLaunch {
-    static final String MC = "1.8.9";
-    static final String FORGE = "1.8.9-11.15.1.2318-1.8.9";
     static final String MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     static final String FORGE_MAVEN = "https://maven.minecraftforge.net/";
     static final String MOJANG_LIBS = "https://libraries.minecraft.net/";
@@ -45,9 +44,12 @@ public final class DevLaunch {
             .connectTimeout(Duration.ofSeconds(20))
             .build();
     private final Path cache;
+    private final Game game;
+    private String assetIndex;
 
-    DevLaunch(Path cache) {
+    DevLaunch(Path cache, Game game) {
         this.cache = cache;
+        this.game = game;
     }
 
     public static void main(String[] args) throws Exception {
@@ -65,7 +67,8 @@ public final class DevLaunch {
                 .toAbsolutePath();
         long timeout = Long.parseLong(opts.getOrDefault("timeout", "240"));
 
-        DevLaunch launch = new DevLaunch(cache);
+        Game game = Game.of(opts.getOrDefault("mc", Game.FORGE_1_8_9.minecraft()));
+        DevLaunch launch = new DevLaunch(cache, game);
         List<Path> classpath = new ArrayList<>();
         boolean useLwjgl3 = Boolean.parseBoolean(opts.getOrDefault("lwjgl3", "false"));
         Path natives = launch.vanilla(classpath, useLwjgl3, mode.equals("bare"));
@@ -130,18 +133,28 @@ public final class DevLaunch {
                 File.pathSeparator, classpath.stream().map(Path::toString).toList()));
         command.add(lazarus ? "lol.trq.lazarus.launch.Lazarus" : "net.minecraft.launchwrapper.Launch");
         command.addAll(List.of(
-                "--username", "Lazarus",
-                "--version", FORGE,
-                "--gameDir", gameDir.toString(),
-                "--assetsDir", cache.resolve("assets").toString(),
-                "--assetIndex", "1.8",
-                "--uuid", "00000000000000000000000000000000",
-                "--accessToken", "0",
-                "--userProperties", "{}",
-                "--userType", "legacy",
-                "--tweakClass", "net.minecraftforge.fml.common.launcher.FMLTweaker"));
+                "--username",
+                "Lazarus",
+                "--version",
+                game.forge(),
+                "--gameDir",
+                gameDir.toString(),
+                "--assetsDir",
+                cache.resolve("assets").toString(),
+                "--assetIndex",
+                launch.assetIndex(),
+                "--uuid",
+                "00000000000000000000000000000000",
+                "--accessToken",
+                "0",
+                "--userProperties",
+                "{}",
+                "--userType",
+                "legacy",
+                "--tweakClass",
+                game.tweaker()));
 
-        System.out.println("[harness] " + mode + " on " + javaExe);
+        System.out.println("[harness] Forge " + game.forge() + ", " + mode + " on " + javaExe);
         Process process = new ProcessBuilder(command)
                 .directory(gameDir.toFile())
                 .inheritIO()
@@ -176,12 +189,13 @@ public final class DevLaunch {
         JsonObject manifest = json(fetch(MANIFEST, cache.resolve("version_manifest_v2.json"), false));
         String url = null;
         for (JsonElement v : manifest.getAsJsonArray("versions")) {
-            if (v.getAsJsonObject().get("id").getAsString().equals(MC)) {
+            if (v.getAsJsonObject().get("id").getAsString().equals(game.minecraft())) {
                 url = v.getAsJsonObject().get("url").getAsString();
             }
         }
-        JsonObject version = json(fetch(url, cache.resolve("versions/" + MC + ".json"), true));
-        Path natives = cache.resolve("natives/" + MC + (lwjgl3 && !keepLwjgl2 ? "-lwjgl3" : ""));
+        JsonObject version = json(fetch(url, cache.resolve("versions/" + game.minecraft() + ".json"), true));
+        assetIndex = version.get("assets").getAsString();
+        Path natives = cache.resolve("natives/" + game.minecraft() + (lwjgl3 && !keepLwjgl2 ? "-lwjgl3" : ""));
         Files.createDirectories(natives);
         for (JsonElement el : version.getAsJsonArray("libraries")) {
             JsonObject lib = el.getAsJsonObject();
@@ -230,8 +244,14 @@ public final class DevLaunch {
             }
         }
         JsonObject client = version.getAsJsonObject("downloads").getAsJsonObject("client");
-        classpath.add(fetch(client.get("url").getAsString(), cache.resolve("versions/" + MC + ".jar"), true));
+        classpath.add(
+                fetch(client.get("url").getAsString(), cache.resolve("versions/" + game.minecraft() + ".jar"), true));
         return natives;
+    }
+
+    /** {@return the asset index Minecraft's version names; known once {@link #vanilla} has run} */
+    String assetIndex() {
+        return assetIndex;
     }
 
     private void forge(List<Path> classpath, JsonObject lazarus) throws IOException, InterruptedException {
@@ -239,7 +259,7 @@ public final class DevLaunch {
         if (lazarus != null) {
             lazarus.getAsJsonArray("remove").forEach(e -> removed.add(e.getAsString()));
         }
-        String path = "net/minecraftforge/forge/" + FORGE + "/forge-" + FORGE + "-universal.jar";
+        String path = game.universalJarPath();
         Path universal = fetch(FORGE_MAVEN + path, cache.resolve("libraries/" + path), true);
         JsonObject profile;
         try (ZipFile zip = new ZipFile(universal.toFile())) {

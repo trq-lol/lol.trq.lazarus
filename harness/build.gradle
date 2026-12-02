@@ -16,10 +16,13 @@ def smokeJar = project(':smoke').tasks.named('jar')
 def lwjgl3Jar = project(':lwjgl3').tasks.named('jar')
 def smokeMixinJar = project(':smoke-mixin').tasks.named('jar')
 
+def mc = (project.findProperty('mc') ?: '1.8.9') as String
+def runDir = { String name -> layout.buildDirectory.dir(mc == '1.8.9' ? "run/$name" : "run/$name-$mc").get().asFile.absolutePath }
+
 def registerRun = { String name, String mode, int javaVersion, boolean lwjgl3 = false ->
     tasks.register(name, JavaExec) {
         group = 'lazarus'
-        description = "Boots Forge 1.8.9 ($mode) on Java $javaVersion and exits at the main menu."
+        description = "Boots Forge ($mode) on Java $javaVersion and exits at the main menu. -Pmc=1.7.10 picks Minecraft 1.7.10."
         dependsOn runtimeJar, smokeJar, smokeMixinJar, lwjgl3Jar
         classpath = sourceSets.main.runtimeClasspath
         mainClass = 'lol.trq.lazarus.harness.DevLaunch'
@@ -30,13 +33,14 @@ def registerRun = { String name, String mode, int javaVersion, boolean lwjgl3 = 
         doFirst {
             args = [
                 "java=${launcher.get().executablePath.asFile.absolutePath}",
+                "mc=$mc",
                 "mode=$mode",
                 "runtime=${runtimeJar.get().archiveFile.get().asFile.absolutePath}",
                 "mods=${mods.join(File.pathSeparator)}",
                 "lwjgl3=${lwjgl3}",
                 "lwjgl3Jar=${lwjgl3Jar.get().archiveFile.get().asFile.absolutePath}",
                 "cache=${rootProject.layout.projectDirectory.dir('.harness-cache').asFile.absolutePath}",
-                "gameDir=${layout.buildDirectory.dir("run/$name").get().asFile.absolutePath}",
+                "gameDir=${runDir(name)}",
                 "jvmArgs=${project.findProperty('jvmArgs') ?: ''}",
                 "timeout=${project.findProperty('timeout') ?: '300'}",
                 "shaderPack=${project.hasProperty('shaderPack') ? file(project.property('shaderPack')).absolutePath : ''}",
