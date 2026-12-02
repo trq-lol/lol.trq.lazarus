@@ -42,7 +42,7 @@ public final class ProfileLaunch {
 
         List<JsonObject> chain = new ArrayList<>();
         String id = versionId;
-        while (id != null && !id.equals(DevLaunch.MC)) {
+        while (id != null && !isVanilla(id)) {
             JsonObject v = json(mcDir.resolve("versions").resolve(id).resolve(id + ".json"));
             chain.add(v);
             id = v.has("inheritsFrom") ? v.get("inheritsFrom").getAsString() : null;
@@ -77,7 +77,10 @@ public final class ProfileLaunch {
                         Files.exists(local) ? local : cache.resolve("libraries").resolve(path));
             }
         }
-        DevLaunch vanilla = new DevLaunch(cache);
+        if (id == null) {
+            throw new IllegalStateException(versionId + " does not inherit from a Minecraft version the harness knows");
+        }
+        DevLaunch vanilla = new DevLaunch(cache, Game.of(id));
         Path natives = vanilla.vanilla(classpath);
 
         Files.createDirectories(gameDir.resolve("mods"));
@@ -116,7 +119,7 @@ public final class ProfileLaunch {
                 .replace("${version_name}", versionId)
                 .replace("${game_directory}", gameDir.toString())
                 .replace("${assets_root}", cache.resolve("assets").toString())
-                .replace("${assets_index_name}", "1.8")
+                .replace("${assets_index_name}", vanilla.assetIndex())
                 .replace("${auth_uuid}", "00000000000000000000000000000000")
                 .replace("${auth_access_token}", "0")
                 .replace("${user_properties}", "{}")
@@ -137,6 +140,10 @@ public final class ProfileLaunch {
         }
         System.out.println("[profile] exit " + process.exitValue());
         System.exit(process.exitValue());
+    }
+
+    private static boolean isVanilla(String id) {
+        return Game.ALL.stream().anyMatch(game -> game.minecraft().equals(id));
     }
 
     static String mavenPath(String coordinate) {

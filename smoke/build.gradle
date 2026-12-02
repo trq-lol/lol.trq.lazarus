@@ -1,9 +1,20 @@
-// Test mod for the harness. Java 8 bytecode so stock Forge 1.8.9 can load it too.
+// Test mod for the harness. Java 8 bytecode so stock Forge can load it too. One jar holds an entry class for each
+// FML generation, each compiled against its own Forge; FML only sees the @Mod annotation from its own package.
 repositories {
     maven {
         url = 'https://maven.minecraftforge.net/'
         content { includeGroup 'net.minecraftforge' }
+        // Forge 1.7.10 was published without a POM.
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
     }
+}
+
+sourceSets {
+    forge189 { compileClasspath += main.output }
+    forge1710 { compileClasspath += main.output }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -12,6 +23,12 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 dependencies {
-    compileOnly('net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9:universal') { transitive = false }
     compileOnly 'org.apache.logging.log4j:log4j-api:2.0-beta9'
+    forge189CompileOnly('net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9:universal') { transitive = false }
+    forge1710CompileOnly('net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10:universal') { transitive = false }
+}
+
+tasks.named('jar') {
+    from sourceSets.forge189.output
+    from sourceSets.forge1710.output
 }
