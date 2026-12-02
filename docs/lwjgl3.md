@@ -14,8 +14,8 @@ The switch has to cover the whole game: Minecraft, Forge, OptiFine and every mod
 
 ## What Lazarus provides
 
-The LWJGL 2 API surface used by Minecraft 1.8.9 and 1.7.10, Forge 11.15.1.2318 and 10.13.4.1614, OptiFine HD U M5 and
-paulscode's OpenAL library was measured class by class against LWJGL 3.4.3:
+The LWJGL 2 API surface used by Minecraft 1.8.9 and 1.7.10, Forge 11.15.1.2318 and 10.13.4.1614, OptiFine HD U M5
+and E7, and paulscode's OpenAL library was measured class by class against LWJGL 3.4.3:
 
 | | References |
 |---|---|
@@ -34,6 +34,8 @@ paulscode's OpenAL library was measured class by class against LWJGL 3.4.3:
 - **OpenAL**: LWJGL 2's `AL.create()` opened a device and context; LWJGL 3 has no such method. paulscode's calls are
   redirected to an equivalent lifecycle.
 - **`lwjgl_util`** (vectors, matrices, GLU) is plain Java and stays as it is.
+- **Not provided**: `Pbuffer`, which only OptiFine 1.7.10's threaded chunk updates use. Leave that option off on
+  LWJGL 3.
 
 ### Behaviour kept from LWJGL 2
 
