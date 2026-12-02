@@ -1,6 +1,6 @@
 # How Lazarus works
 
-Forge 1.8.9 assumes Java 8 in three ways: it reaches into JDK internals, it relies on JDK APIs that were later
+Forge 1.8.9, like 1.7.10, assumes Java 8 in three ways: it reaches into JDK internals, it relies on JDK APIs that were later
 removed, and it relies on ASM 5 behaviour. Lazarus answers each at the point where it breaks, without changing any
 file on disk.
 
@@ -59,6 +59,7 @@ looks. Each patch only touches the classes it names.
 | `lenient-asm-types` | five FML classes | ASM 7+ rejects an internal name passed to `Type.getType` | Accept it, as ASM 5 did |
 | `null-safe-super-type` | `ASMModParser` | `module-info` has no superclass | Null-safe comparison |
 | `launcher-libraries` | `ModClassLoader.isDefaultLibrary` | FML scans every class path jar not on a hard-coded 2015 list | Treat Lazarus's own libraries as libraries |
+| `class-path-libraries` | `ModDiscoverer` (Forge 1.7.10) | 1.7.10 has no `isDefaultLibrary`; it looks each class path jar up in a list of file names | Answer the `List.contains` lookup for Lazarus's own libraries too |
 | `commons-lang-java-version` | `commons-lang3` 3.3.2 `JavaVersion` | Java 9 dropped the `1.` prefix; lang 3.3.2 cannot parse `17` | Report Java 9+ as 1.8, the newest it knows |
 | `writable-holders` | `ObjectHolderRef`, `ItemStackHolderRef` | `sun.reflect.ReflectionFactory` sealed; `Field.modifiers` hidden since 12 | Install a stand-in reflection factory |
 | `enum-helper-setup`, `enum-helper-field-writes` | `EnumHelper` | same | Same stand-in; `static final` writes through `Unsafe`, enum constants through `MethodHandles` |
@@ -68,6 +69,10 @@ looks. Each patch only touches the classes it names.
 | `log4shell-jndi` | Log4j `JndiLookup` | same | Every `jndi` lookup resolves to nothing |
 | `lwjgl3-no-context-get-string` | every game and mod class, on LWJGL 3 | LWJGL 3's `glGetString` aborts the JVM with no current context; LWJGL 2 returned `null` | Return `null` with no context, so a crash report written before the window opens survives |
 | `mixin-class-bytes` | Mixin 0.7's `MixinServiceLaunchWrapper` (any relocation) | same | Use `ClassLoader.getResourceAsStream`, which it was all along |
+
+FML lives in `cpw.mods.fml` on Forge 1.7.10 and in `net.minecraftforge.fml` on 1.8.9; every FML patch targets both.
+Lazarus also keeps `org.objectweb.asm` out of the launch class loader itself, which Forge 1.8.9 asks for and 1.7.10
+does not.
 
 ### The reflection stand-in
 

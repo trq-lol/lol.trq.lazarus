@@ -1,9 +1,9 @@
 title: Lazarus
-description: A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and security patches.
+description: A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJGL 3 and security patches.
 url: https://lazarus.trq.lol
 baseurl: ""
 wordmark: lazarus
-tagline: A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and security patches.
+tagline: A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJGL 3 and security patches.
 license: LGPL-3.0-or-later
 repo: https://github.com/trq-lol/lol.trq.lazarus
 

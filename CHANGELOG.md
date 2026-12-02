@@ -3,6 +3,23 @@
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Minecraft Forge 1.7.10 (10.13.4.1614) runs on Java 17, 21 and 25, on LWJGL 2 and on LWJGL 3 with both renderers.
+  Every FML patch now targets `cpw.mods.fml` as well as `net.minecraftforge.fml`.
+- `class-path-libraries` patch: Forge 1.7.10's mod discoverer no longer scans Lazarus's own libraries for mods.
+- The LWJGL 2 client array overloads that take the element type from the buffer (`glVertexPointer(int, int,
+  FloatBuffer)` and its siblings), which the 1.7.10 tessellator calls, on LWJGL 3 and in the core renderer.
+- The installer lists Forge 1.7.10 versions and names the profile after the Minecraft version.
+- The harness boots either version: `-Pmc=1.7.10`.
+
+### Changed
+
+- `org.objectweb.asm` is always excluded from the launch class loader. Forge 1.8.9 already asked for this; 1.7.10
+  does not, and its transformers then failed a loader constraint against Lazarus's hooks.
+
 ## [0.4.3] - 2026-11-19
 
 ### Fixed

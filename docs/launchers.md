@@ -5,7 +5,7 @@
 The minimum:
 
 1. Start a Java 17 or newer JVM.
-2. Put `lol.trq.lazarus-<version>.jar` on the class path, next to the usual Forge 1.8.9 libraries and the Minecraft
+2. Put `lol.trq.lazarus-<version>.jar` on the class path, next to the usual Forge 1.8.9 or 1.7.10 libraries and the Minecraft
    1.8.9 client jar.
 3. Use `lol.trq.lazarus.launch.Lazarus` as the main class instead of `net.minecraft.launchwrapper.Launch`. The
    program arguments do not change; keep `--tweakClass net.minecraftforge.fml.common.launcher.FMLTweaker`.
@@ -30,7 +30,7 @@ Run the jar and click OK, or run `java -jar lol.trq.lazarus-<version>.jar instal
 | Option | Default |
 |--------|---------|
 | `--dir <path>` | `%APPDATA%\.minecraft`, `~/Library/Application Support/minecraft` or `~/.minecraft` |
-| `--forge <id>` | the newest installed `1.8.9-forge…` version |
+| `--forge <id>` | the newest installed `1.8.9-forge…` version, or `1.7.10-Forge…` if there is none |
 | `--memory <MB>` | 2048 |
 
 It writes:
@@ -46,7 +46,7 @@ To uninstall, delete the version folder and the profile in the launcher.
 
 ## Prism Launcher and MultiMC
 
-1. Create a Minecraft 1.8.9 instance and add Forge 11.15.1.2318.
+1. Create a Minecraft 1.8.9 instance and add Forge 11.15.1.2318, or a 1.7.10 instance with Forge 10.13.4.1614.
 2. Open the instance folder and put `lol.trq.lazarus-<version>.jar` into its `libraries` folder (create it).
 3. Save the component:
 

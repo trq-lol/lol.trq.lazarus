@@ -1,6 +1,6 @@
 # CLAUDE.md: working in lol.trq.lazarus
 
-One jar that boots stock Minecraft Forge 1.8.9 on Java 17 to 25: a replacement launch entrypoint, a Java agent that
+One jar that boots stock Minecraft Forge 1.8.9 and 1.7.10 on Java 17 to 25: a replacement launch entrypoint, a Java agent that
 patches classes as they load, a bootstrap that repairs the JVM setup, and an installer. For the file index, see
 [llms.txt](llms.txt); for the full design, [docs/how-it-works.md](docs/how-it-works.md).
 

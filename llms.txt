@@ -1,6 +1,6 @@
 # lol.trq.lazarus
 
-> A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and security patches. One jar: a LaunchWrapper replacement, a Java agent that patches Forge, FML, Mixin 0.7 and old
+> A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJGL 3 and security patches. One jar: a LaunchWrapper replacement, a Java agent that patches Forge, FML, Mixin 0.7 and old
 > libraries as they load, a self-repairing bootstrap, and an installer. LGPL-3.0-or-later.
 
 ## Docs
@@ -36,7 +36,7 @@
 - [PatchesTest](runtime/src/test/java/lol/trq/lazarus/patch/PatchesTest.java): each patch on synthetic bytecode
 - [CompatTest](runtime/src/test/java/lol/trq/lazarus/compat/CompatTest.java): reflection stand-in, Pack200
 - [LaunchTest](runtime/src/test/java/lol/trq/lazarus/launch/LaunchTest.java): arguments, class path repair
-- [DevLaunch](harness/src/main/java/lol/trq/lazarus/harness/DevLaunch.java): booting Forge 1.8.9 on any JDK
+- [DevLaunch](harness/src/main/java/lol/trq/lazarus/harness/DevLaunch.java): booting Forge 1.8.9 or 1.7.10 on any JDK
 - [SmokeMod](smoke/src/main/java/lol/trq/lazarus/smoke/SmokeMod.java): main menu and world checks
 
 ## Optional
