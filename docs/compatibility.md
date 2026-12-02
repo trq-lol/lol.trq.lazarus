@@ -28,6 +28,7 @@ Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
 | 17, 21 | 3 | core | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | core, with a post shader and the hurt tint | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | core, with the hurt tint | ✔ | ✔ | ✔ | macOS 26.5, Apple M2 |
+| 25 | 3 | legacy (OpenGL 2.1) | ✔ | ✔ | ✔ | macOS 26.5, Apple M2 |
 
 The core renderer's output matches the legacy renderer's in a screenshot of the same world. No driver errors were
 reported on either machine. The profiles the installer writes for Forge 1.7.10, on LWJGL 2 and on LWJGL 3, were
