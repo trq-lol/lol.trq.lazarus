@@ -1,14 +1,18 @@
 // Test mod for the harness. Java 8 bytecode so stock Forge can load it too. One jar holds an entry class for each
 // FML generation, each compiled against its own Forge; FML only sees the @Mod annotation from its own package.
 repositories {
-    maven {
-        url = 'https://maven.minecraftforge.net/'
-        content { includeGroup 'net.minecraftforge' }
-        // Forge 1.7.10 was published without a POM.
-        metadataSources {
-            mavenPom()
-            artifact()
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://maven.minecraftforge.net/'
+                // Forge 1.7.10 was published without a POM.
+                metadataSources {
+                    mavenPom()
+                    artifact()
+                }
+            }
         }
+        filter { includeGroup 'net.minecraftforge' }
     }
 }
 
