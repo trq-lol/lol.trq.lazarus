@@ -110,6 +110,9 @@ public final class DevLaunch {
         setOption(gameDir.resolve("config").resolve("splash.properties"), "enabled", "true");
         deleteSmokeWorlds(gameDir);
         selectShaderPack(gameDir, opts.getOrDefault("shaderPack", ""));
+        if (!opts.getOrDefault("useVbo", "").isBlank()) {
+            setOption(gameDir.resolve("options.txt"), "useVbo", opts.get("useVbo"));
+        }
 
         List<String> command = new ArrayList<>();
         command.add(javaExe);
@@ -399,7 +402,8 @@ public final class DevLaunch {
 
     /**
      * Copies an OptiFine shader pack into the game folder and selects it, or turns shaders off when none is given.
-     * Shader packs also run with VBOs on, the path OptiFine's shaders are written for.
+     * Shader packs also run with VBOs on, the path OptiFine's shaders are written for; other runs use the game's
+     * default, so a shader run does not change later benchmarks.
      */
     private static void selectShaderPack(Path gameDir, String pack) throws IOException {
         Path packs = gameDir.resolve("shaderpacks");
@@ -413,6 +417,8 @@ public final class DevLaunch {
             // OptiFine refuses to load shaders with Fast Render or antialiasing on.
             setOption(gameDir.resolve("optionsof.txt"), "ofFastRender", "false");
             setOption(gameDir.resolve("optionsof.txt"), "ofAaLevel", "0");
+        } else {
+            removeOption(gameDir.resolve("options.txt"), "useVbo");
         }
         setOption(gameDir.resolve("optionsshaders.txt"), "shaderPack", selected);
     }
@@ -426,6 +432,16 @@ public final class DevLaunch {
         lines.removeIf(line -> line.startsWith(key + separator));
         lines.add(key + separator + value);
         Files.write(file, lines);
+    }
+
+    /** Removes {@code key} from a {@code key:value} options file, if the file exists. */
+    private static void removeOption(Path file, String key) throws IOException {
+        if (Files.exists(file)) {
+            List<String> lines = new java.util.ArrayList<>(Files.readAllLines(file));
+            if (lines.removeIf(line -> line.startsWith(key + ":"))) {
+                Files.write(file, lines);
+            }
+        }
     }
 
     /** Removes the smoke mod's worlds, including the per-run ones older builds left behind. */
