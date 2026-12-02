@@ -49,15 +49,17 @@ comparable.
 
 ### Forge 1.7.10 and 1.8.9
 
-Mac mini M2, macOS 26.5, Java 25.0.5, vanilla, core renderer, 30 second runs, four runs each.
+Mac mini M2, macOS 26.5, Java 25.0.5, vanilla, 30 second runs: four per version on the core renderer, two on the
+legacy renderer.
 
-| | Mean | Range | p50 | p99 | Collections per run |
-|---|---:|---:|---:|---:|---:|
-| Forge 1.8.9 | 205 fps | 191 to 214 fps | 4.1 ms | 10.1 ms | 46 (82 ms) |
-| Forge 1.7.10 | 188 fps | 175 to 193 fps | 4.6 ms | 10.4 ms | 10 (18 ms) |
+| | Core renderer, mean | Range | p50 | p99 | Legacy OpenGL 2.1, mean | Collections per run |
+|---|---:|---:|---:|---:|---:|---:|
+| Forge 1.8.9 | 205 fps | 191 to 214 fps | 4.1 ms | 10.1 ms | 98 fps | 46 (82 ms) |
+| Forge 1.7.10 | 188 fps | 175 to 193 fps | 4.6 ms | 10.4 ms | 104 fps | 10 (18 ms) |
 
-Forge 1.7.10 measures about 8% below 1.8.9 on the core renderer on this machine, with overlapping runs, and
-allocates less. Compare the two with each other, not with the MacBook Air figures above.
+On the core renderer Forge 1.7.10 measures about 8% below 1.8.9, with overlapping runs; on the legacy renderer it
+measures 6% above. Both allocate less on 1.7.10. The core renderer is about twice as fast as the legacy one for
+either version. Compare these with each other, not with the MacBook Air figures above.
 ## Windows
 
 Forge 1.8.9 only; 1.7.10 has not been benchmarked on Windows.
