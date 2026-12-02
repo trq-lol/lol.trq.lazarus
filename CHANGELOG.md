@@ -12,8 +12,11 @@ project uses [Semantic Versioning](https://semver.org/).
 - `class-path-libraries` patch: Forge 1.7.10's mod discoverer no longer scans Lazarus's own libraries for mods.
 - The LWJGL 2 client array overloads that take the element type from the buffer (`glVertexPointer(int, int,
   FloatBuffer)` and its siblings), which the 1.7.10 tessellator calls, on LWJGL 3 and in the core renderer.
+- OptiFine HD U E7 shaders on Forge 1.7.10 with LWJGL 3: the typed `glNormalPointer` and
+  `ARBVertexShader.glVertexAttribPointerARB` overloads its shaders call, and the ARB generic attribute calls in the
+  core renderer. Tested with BSL 10.1.8.
 - The installer lists Forge 1.7.10 versions and names the profile after the Minecraft version.
-- The harness boots either version: `-Pmc=1.7.10`.
+- The harness boots either version: `-Pmc=1.7.10`, adds mod jars with `-Pmods` and sets VBOs with `-PuseVbo`.
 
 ### Fixed
 
