@@ -77,6 +77,21 @@ public final class Al2 {
         ALC.destroy();
     }
 
+    /**
+     * Sets a listener parameter, or does nothing when no device could be opened. Minecraft 1.7.10's sound library sets
+     * the master volume even then, which LWJGL 2 let through to an OpenAL with no context and LWJGL 3 throws on.
+     */
+    public static void alListenerf(int pname, float value) {
+        if (isCreated()) {
+            AL10.alListenerf(pname, value);
+        }
+    }
+
+    /** {@return the OpenAL error, or no error when no device could be opened} */
+    public static int alGetError() {
+        return isCreated() ? AL10.alGetError() : AL10.AL_NO_ERROR;
+    }
+
     public static boolean AL_isCreated() {
         return isCreated();
     }

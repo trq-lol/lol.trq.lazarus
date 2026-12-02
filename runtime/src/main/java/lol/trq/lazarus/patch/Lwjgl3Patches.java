@@ -77,6 +77,19 @@ final class Lwjgl3Patches {
                             method),
                     Lwjgl3Patches::active));
         }
+        for (String[] call : new String[][] {{"alListenerf", "(IF)V"}, {"alGetError", "()I"}}) {
+            patches.add(new ConditionalPatch(
+                    new RedirectPatch(
+                            "lwjgl3-openal-no-device-" + call[0],
+                            Set.of("paulscode/sound/libraries/LibraryLWJGLOpenAL"),
+                            Opcodes.INVOKESTATIC,
+                            "org/lwjgl/openal/AL10",
+                            call[0],
+                            call[1],
+                            AL2,
+                            call[0]),
+                    Lwjgl3Patches::active));
+        }
         // Minecraft's clipboard goes through AWT, which is headless on macOS with LWJGL 3; use GLFW's (SRG names).
         patches.add(new ConditionalPatch(
                 new ReplaceBodyPatch(
