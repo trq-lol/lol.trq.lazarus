@@ -4,9 +4,11 @@ package lol.trq.lazarus.lwjgl3;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.nio.ShortBuffer;
 import java.nio.charset.StandardCharsets;
 import org.lwjgl.opengl.ARBDebugOutput;
 import org.lwjgl.opengl.ARBDebugOutputCallback;
+import org.lwjgl.opengl.ARBOcclusionQuery;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
@@ -53,6 +55,34 @@ public final class Gl2 {
 
     public static void GL11_glTexGen(int coord, int pname, FloatBuffer params) {
         GL11.glTexGenfv(coord, pname, params);
+    }
+
+    // GL11: LWJGL 2 took the element type of a client array from the buffer's type, as Minecraft 1.7.10 calls them.
+
+    public static void GL11_glVertexPointer(int size, int stride, FloatBuffer pointer) {
+        GL11.glVertexPointer(size, GL11.GL_FLOAT, stride, pointer);
+    }
+
+    public static void GL11_glColorPointer(int size, boolean unsigned, int stride, ByteBuffer pointer) {
+        GL11.glColorPointer(size, unsigned ? GL11.GL_UNSIGNED_BYTE : GL11.GL_BYTE, stride, pointer);
+    }
+
+    public static void GL11_glNormalPointer(int stride, ByteBuffer pointer) {
+        GL11.glNormalPointer(GL11.GL_BYTE, stride, pointer);
+    }
+
+    public static void GL11_glTexCoordPointer(int size, int stride, FloatBuffer pointer) {
+        GL11.glTexCoordPointer(size, GL11.GL_FLOAT, stride, pointer);
+    }
+
+    public static void GL11_glTexCoordPointer(int size, int stride, ShortBuffer pointer) {
+        GL11.glTexCoordPointer(size, GL11.GL_SHORT, stride, pointer);
+    }
+
+    // ARBOcclusionQuery
+
+    public static void ARBOcclusionQuery_glGetQueryObjectuARB(int id, int pname, IntBuffer params) {
+        ARBOcclusionQuery.glGetQueryObjectuivARB(id, pname, params);
     }
 
     // GL20

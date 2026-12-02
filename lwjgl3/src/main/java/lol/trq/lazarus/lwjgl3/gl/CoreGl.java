@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 package lol.trq.lazarus.lwjgl3.gl;
 
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.nio.ShortBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -67,6 +69,8 @@ public final class CoreGl {
         int type = GL_FLOAT;
         int stride;
         ByteBuffer memory;
+        Buffer view;
+        ByteBuffer viewMemory;
         long offset;
         int buffer;
         long streamedAt;
@@ -1028,7 +1032,7 @@ public final class CoreGl {
         long base = Long.MAX_VALUE;
         for (Array a : b().attribArrays) {
             if (!a.enabled) continue;
-            if (a.memory != memory || a.stride() != stride) return false;
+            if (!sameMemory(a.memory, memory) || a.stride() != stride) return false;
             base = Math.min(base, a.offset);
         }
         for (int i = 0; i < b().attribArrays.length; i++) {
@@ -1203,6 +1207,61 @@ public final class CoreGl {
         // LWJGL 2 takes the buffer's address at its current position; Minecraft moves one shared buffer between calls.
         a.offset = memory != null ? memory.position() : offset;
         a.buffer = memory == null ? b().gameArrayBuffer : 0;
+    }
+
+    /**
+     * Sets a client array from a typed view, as the LWJGL 2 overloads Minecraft 1.7.10 calls take them. The views of
+     * its tessellator share one block of memory, which the array keeps as bytes so the draw can batch.
+     */
+    private static void viewPointer(Array a, int size, int type, int stride, Buffer view) {
+        if (!view.isDirect()) {
+            throw new IllegalArgumentException("client array buffer is not direct");
+        }
+        int shift = Integer.numberOfTrailingZeros(typeSize(type));
+        if (a.view != view) {
+            a.view = view;
+            a.viewMemory = MemoryUtil.memByteBuffer(MemoryUtil.memAddress0(view), view.capacity() << shift);
+        }
+        a.size = size;
+        a.type = type;
+        a.stride = stride;
+        a.memory = a.viewMemory;
+        a.offset = (long) view.position() << shift;
+        a.buffer = 0;
+    }
+
+    private static boolean sameMemory(ByteBuffer a, ByteBuffer b) {
+        return a == b
+                || (a != null
+                        && b != null
+                        && a.isDirect()
+                        && b.isDirect()
+                        && MemoryUtil.memAddress0(a) == MemoryUtil.memAddress0(b));
+    }
+
+    public static void glVertexPointer(int size, int stride, FloatBuffer pointer) {
+        flush();
+        viewPointer(b().vertexArray, size, GL_FLOAT, stride, pointer);
+    }
+
+    public static void glColorPointer(int size, boolean unsigned, int stride, ByteBuffer pointer) {
+        flush();
+        pointer(b().colorArray, size, unsigned ? GL11C.GL_UNSIGNED_BYTE : GL11C.GL_BYTE, stride, pointer, 0);
+    }
+
+    public static void glNormalPointer(int stride, ByteBuffer pointer) {
+        flush();
+        pointer(b().normalArray, 3, GL11C.GL_BYTE, stride, pointer, 0);
+    }
+
+    public static void glTexCoordPointer(int size, int stride, FloatBuffer pointer) {
+        flush();
+        viewPointer(texArray(), size, GL_FLOAT, stride, pointer);
+    }
+
+    public static void glTexCoordPointer(int size, int stride, ShortBuffer pointer) {
+        flush();
+        viewPointer(texArray(), size, GL11C.GL_SHORT, stride, pointer);
     }
 
     public static void glVertexPointer(int size, int type, int stride, ByteBuffer pointer) {
