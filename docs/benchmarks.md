@@ -89,7 +89,18 @@ table above predates a harness fix and some of its runs had VBOs on.
 Lazarus on Java 25 matches stock Forge 1.7.10 on Java 8. On the core renderer 1.7.10 is slower than its legacy
 renderer and varies between runs. In a profile it rebuilds chunk display lists on the main thread throughout the
 run, which the core renderer records into vertex buffers; the cause of the gap is not pinned down yet. On Windows
-with LWJGL 3, `-Dlazarus.gl=compat` is the faster choice for 1.7.10.
+with LWJGL 3, `-Dlazarus.gl=compat` is the faster choice for 1.7.10 without OptiFine.
+
+Forge 1.7.10 with OptiFine HD U E7, same method:
+
+| | OptiFine | OptiFine with BSL 10.1.8 |
+|---|---:|---:|
+| Stock Forge on Java 8, LWJGL 2 | 1212 fps | 92 fps |
+| LWJGL 2 | 1147 fps | 92 fps (one run of 244 fps left out) |
+| LWJGL 3, legacy renderer | 1149 fps | 90 fps |
+| LWJGL 3, core renderer | 912 fps (1033, 791) | 117 fps |
+
+With BSL the core renderer is about 25% faster than every other configuration.
 
 ## Garbage collectors
 
