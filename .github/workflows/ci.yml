@@ -24,7 +24,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Boots real Forge 1.8.9 with a Mixin 0.7 mod on each supported Java, under a virtual display with software
+  # Boots real Forge 1.8.9 and 1.7.10 with a Mixin 0.7 mod on each supported Java, under a virtual display with software
   # OpenGL, and fails unless the main menu and a world are reached and the mixin applied. One job runs the core
   # renderer and fails on any driver-reported GL error.
   boot:
@@ -32,11 +32,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        mc: ['1.8.9']
         java: [17, 21, 25]
         lwjgl: [2, 3]
         gl: [compat]
         include:
-          - java: 25
+          - mc: '1.8.9'
+            java: 25
+            lwjgl: 3
+            gl: core
+          - mc: '1.7.10'
+            java: 17
+            lwjgl: 2
+            gl: compat
+          - mc: '1.7.10'
+            java: 25
+            lwjgl: 2
+            gl: compat
+          - mc: '1.7.10'
+            java: 25
             lwjgl: 3
             gl: core
     steps:
@@ -57,14 +71,14 @@ jobs:
           path: .harness-cache
           key: harness-${{ hashFiles('harness/src/**') }}
           restore-keys: harness-
-      - name: Boot Forge 1.8.9 on Java ${{ matrix.java }}, LWJGL ${{ matrix.lwjgl }}, ${{ matrix.gl }} OpenGL
+      - name: Boot Forge ${{ matrix.mc }} on Java ${{ matrix.java }}, LWJGL ${{ matrix.lwjgl }}, ${{ matrix.gl }} OpenGL
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           task=${{ matrix.lwjgl == 3 && format('runLwjgl3_{0}', matrix.java) || format('runLazarus{0}', matrix.java) }}
           jvm="-Dlazarus.smoke.world=true"
           if [ "${{ matrix.gl }}" = core ]; then jvm="$jvm -Dlazarus.gl.debug=true -Dlazarus.smoke.postShader=invert -Dlazarus.smoke.hurt=true"; else jvm="$jvm -Dlazarus.gl=compat"; fi
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :harness:$task -Pmixin -Ptimeout=900 "-PjvmArgs=$jvm" | tee boot.log
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :harness:$task -Pmc=${{ matrix.mc }} -Pmixin -Ptimeout=900 "-PjvmArgs=$jvm" | tee boot.log
           grep -q "LAZARUS-SMOKE OK at=menu java=${{ matrix.java }}" boot.log
           grep -q "LAZARUS-MIXIN OK" boot.log
           grep -q 'LAZARUS-PROBE sys=${sys:java.vendor}' boot.log
