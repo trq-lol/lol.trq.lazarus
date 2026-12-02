@@ -2,7 +2,7 @@
 
 # lol.trq.lazarus
 
-A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and security patches.
+A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJGL 3 and security patches.
 
 [![CI](https://github.com/trq-lol/lol.trq.lazarus/actions/workflows/ci.yml/badge.svg)](https://github.com/trq-lol/lol.trq.lazarus/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/trq-lol/lol.trq.lazarus)](https://github.com/trq-lol/lol.trq.lazarus/releases)
@@ -11,7 +11,7 @@ A runtime for Minecraft Forge 1.8.9 on modern Java, with optional LWJGL 3 and se
 
 </div>
 
-Forge 1.8.9 was written for Java 8, and on anything newer it crashes before the window opens. Lazarus is a single
+Forge 1.8.9 and 1.7.10 were written for Java 8, and on anything newer they crash before the window opens. Lazarus is a single
 jar that runs it on Java 17, 21 and 25 without changing Minecraft, Forge or your mods. OptiFine and Mixin 0.7 mods
 keep working.
 
@@ -24,23 +24,24 @@ keep working.
 | | Java 17 | Java 21 | Java 25 |
 |---|:---:|:---:|:---:|
 | Forge 1.8.9 to the main menu | ✔ | ✔ | ✔ |
+| Forge 1.7.10 to the main menu | ✔ | ✔ | ✔ |
 | With OptiFine HD U M5 and a Mixin 0.7 mod | ✔ | ✔ | ✔ |
 | Singleplayer world | ✔ | ✔ | ✔ |
 | JVM warnings | none | none | none |
 
-Every push boots real Forge 1.8.9 in CI on Java 17, 21 and 25, on LWJGL 2, and on LWJGL 3 with both renderers. See
+Every push boots real Forge 1.8.9 in CI on Java 17, 21 and 25, on LWJGL 2, and on LWJGL 3 with both renderers, and Forge 1.7.10 on LWJGL 2 and on the core renderer. See
 [compatibility](docs/compatibility.md) for the full matrix.
 
 ## Install
 
-Install Forge 1.8.9 (11.15.1.2318) first, with Forge's own installer.
+Install Forge 1.8.9 (11.15.1.2318) or Forge 1.7.10 (10.13.4.1614) first, with Forge's own installer.
 
 ### Official Minecraft Launcher
 
 1. Download `lol.trq.lazarus-<version>.jar` from [releases](https://github.com/trq-lol/lol.trq.lazarus/releases).
 2. Open it (double-click, or `java -jar lol.trq.lazarus-<version>.jar`). Any Java 17 or newer works.
-3. Click OK. The installer finds your `.minecraft` folder and your Forge 1.8.9 version.
-4. In the launcher, pick **Forge 1.8.9 (Lazarus)** and play. The launcher downloads the Java runtime it needs.
+3. Click OK. The installer finds your `.minecraft` folder and your Forge version.
+4. In the launcher, pick **Forge 1.8.9 (Lazarus)** or **Forge 1.7.10 (Lazarus)** and play. The launcher downloads the Java runtime it needs.
 
 The installer only adds files: one library, one version that inherits from your Forge version, and one profile. It
 backs up `launcher_profiles.json` first, and your plain Forge profile keeps working on Java 8.
@@ -49,7 +50,7 @@ From a terminal: `java -jar lol.trq.lazarus-<version>.jar install [--dir <.minec
 
 ### Prism Launcher and MultiMC
 
-1. Create a Minecraft 1.8.9 instance with Forge 11.15.1.2318.
+1. Create a Minecraft 1.8.9 instance with Forge 11.15.1.2318, or a 1.7.10 instance with Forge 10.13.4.1614.
 2. Put `lol.trq.lazarus-<version>.jar` in the instance's `libraries` folder.
 3. Save the output of `java -jar lol.trq.lazarus-<version>.jar prism` as `lol.trq.lazarus.json` and add it with
    **Edit instance → Version → Import components**.
@@ -119,7 +120,7 @@ Gradle downloads the JDKs it needs.
 |---------|------------|
 | `runtime` | The jar you install: entrypoint, agent, patches, installer |
 | `lwjgl3` | The LWJGL 2 API on LWJGL 3 and the core renderer, bundled inside the runtime jar |
-| `harness` | A development launcher that downloads Minecraft 1.8.9 and Forge and boots them on any JDK |
+| `harness` | A development launcher that downloads Minecraft 1.8.9 or 1.7.10 and Forge and boots them on any JDK |
 | `smoke` | A test mod that checks the menu and a world, takes screenshots and runs benchmarks |
 | `smoke-mixin` | A test mod that bundles Mixin 0.7.11 and injects into the main menu |
 

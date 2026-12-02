@@ -16,6 +16,20 @@ Mojang and Forge, launched through Lazarus.
 Mixin 0.7.11 and registers through `MixinTweaker`, the way most 1.8.9 mods do, injected into `GuiMainMenu`.
 "World" means a new singleplayer world was created and played for five seconds on the integrated server.
 
+### Forge 1.7.10
+
+Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
+
+| Java | LWJGL | Renderer | Forge only | + Mixin 0.7.11 mod | World | Where |
+|------|-------|----------|-----------|--------------------|-------|-------|
+| 17, 21, 25 | 2.9.1 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 25 | 2.9.1 | legacy, stock class path with no agent | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 25 | 3 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 25 | 3 | core, with a post shader and the hurt tint | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+
+The core renderer's output matches the legacy renderer's in a screenshot of the same world. Not yet run on 1.7.10:
+OptiFine, shader packs, and a hardware GPU on Windows or macOS.
+
 The core renderer (the LWJGL 3 default, see [core renderer](core-renderer.md)) boots into a world with no driver
 errors on Windows (NVIDIA), Linux (Mesa, in CI) and macOS (Apple M2), with OptiFine and with the BSL, Complementary
 Reimagined and Sildur's Vibrant shader packs.
@@ -42,7 +56,7 @@ Also tested:
   standalone `org.openjdk.nashorn` library, which uses a different package.
 - **LWJGL 2.9.4 by default**, which runs on Java 17 to 25 on Windows and Linux x64. The optional LWJGL 3 install
   ([lwjgl3.md](lwjgl3.md)) runs on Apple silicon (tested on an M2 with macOS 26.5).
-- **Minecraft and Forge versions other than 1.8.9** are not supported.
+- **Minecraft and Forge versions other than 1.8.9 and 1.7.10** are not supported.
 - **Servers** are out of scope: Lazarus is for the client.
 - **macOS, LWJGL 3:** while another app has focus right after the game pauses (for example a launcher overlay such as
   Raycast), the cursor can stay hidden over that app; it returns as soon as the game has focus again.
