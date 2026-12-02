@@ -47,6 +47,7 @@ def registerRun = { String name, String mode, int javaVersion, boolean lwjgl3 = 
                 "jvmArgs=${project.findProperty('jvmArgs') ?: ''}",
                 "timeout=${project.findProperty('timeout') ?: '300'}",
                 "shaderPack=${project.hasProperty('shaderPack') ? file(project.property('shaderPack')).absolutePath : ''}",
+                "useVbo=${project.findProperty('useVbo') ?: ''}",
             ]
         }
     }
