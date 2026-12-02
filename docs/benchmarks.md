@@ -62,8 +62,6 @@ measures 6% above. Both allocate less on 1.7.10. The core renderer is about twic
 either version. Compare these with each other, not with the MacBook Air figures above.
 ## Windows
 
-Forge 1.8.9 only; 1.7.10 has not been benchmarked on Windows.
-
 Windows 10, NVIDIA RTX 4070, Java 25.0.4, 1280×720, render distance 8.
 
 | | Vanilla | OptiFine HD U M5 |
@@ -75,6 +73,23 @@ Windows 10, NVIDIA RTX 4070, Java 25.0.4, 1280×720, render distance 8.
 On a driver with a fast legacy OpenGL path, the core renderer is slower on vanilla, where the frame is mostly the
 game's own CPU work, and faster with OptiFine. Stock Forge 1.8.9 on Java 8 measures in the same range as Lazarus on
 Java 25 (666 fps vanilla on LWJGL 2).
+
+### Forge 1.7.10 and 1.8.9
+
+Same machine, vanilla, two 30 second runs per configuration, mean frame rate. The game's default VBO setting; the
+table above predates a harness fix and some of its runs had VBOs on.
+
+| | Forge 1.7.10 | p50 | Forge 1.8.9 | p50 |
+|---|---:|---:|---:|---:|
+| Stock Forge on Java 8, LWJGL 2 | 743 fps | 1.13 ms | | |
+| LWJGL 2 | 730 fps | 1.19 ms | 488 fps | 1.93 ms |
+| LWJGL 3, legacy renderer | 746 fps | 1.16 ms | 739 fps | 1.28 ms |
+| LWJGL 3, core renderer | 434 fps (509, 360) | 1.90 ms | 902 fps | 1.06 ms |
+
+Lazarus on Java 25 matches stock Forge 1.7.10 on Java 8. On the core renderer 1.7.10 is slower than its legacy
+renderer and varies between runs. In a profile it rebuilds chunk display lists on the main thread throughout the
+run, which the core renderer records into vertex buffers; the cause of the gap is not pinned down yet. On Windows
+with LWJGL 3, `-Dlazarus.gl=compat` is the faster choice for 1.7.10.
 
 ## Garbage collectors
 
