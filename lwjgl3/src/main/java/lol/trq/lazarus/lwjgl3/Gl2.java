@@ -10,6 +10,7 @@ import org.lwjgl.opengl.ARBDebugOutput;
 import org.lwjgl.opengl.ARBDebugOutputCallback;
 import org.lwjgl.opengl.ARBOcclusionQuery;
 import org.lwjgl.opengl.ARBShaderObjects;
+import org.lwjgl.opengl.ARBVertexShader;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GLDebugMessageARBCallback;
@@ -71,12 +72,29 @@ public final class Gl2 {
         GL11.glNormalPointer(GL11.GL_BYTE, stride, pointer);
     }
 
+    public static void GL11_glNormalPointer(int stride, FloatBuffer pointer) {
+        GL11.glNormalPointer(GL11.GL_FLOAT, stride, pointer);
+    }
+
     public static void GL11_glTexCoordPointer(int size, int stride, FloatBuffer pointer) {
         GL11.glTexCoordPointer(size, GL11.GL_FLOAT, stride, pointer);
     }
 
     public static void GL11_glTexCoordPointer(int size, int stride, ShortBuffer pointer) {
         GL11.glTexCoordPointer(size, GL11.GL_SHORT, stride, pointer);
+    }
+
+    // ARBVertexShader: the same, for the generic attribute arrays OptiFine's 1.7.10 shaders use.
+
+    public static void ARBVertexShader_glVertexAttribPointerARB(
+            int index, int size, boolean normalized, int stride, FloatBuffer pointer) {
+        ARBVertexShader.glVertexAttribPointerARB(index, size, GL11.GL_FLOAT, normalized, stride, pointer);
+    }
+
+    public static void ARBVertexShader_glVertexAttribPointerARB(
+            int index, int size, boolean unsigned, boolean normalized, int stride, ShortBuffer pointer) {
+        ARBVertexShader.glVertexAttribPointerARB(
+                index, size, unsigned ? GL11.GL_UNSIGNED_SHORT : GL11.GL_SHORT, normalized, stride, pointer);
     }
 
     // ARBOcclusionQuery
