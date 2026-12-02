@@ -26,9 +26,10 @@ Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
 | 25 | 2.9.1 | legacy, stock class path with no agent | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | core, with a post shader and the hurt tint | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 25 | 3 | core, with the hurt tint | ✔ | ✔ | ✔ | macOS 26.5, Apple M2 |
 
-The core renderer's output matches the legacy renderer's in a screenshot of the same world. Not yet run on 1.7.10:
-OptiFine, shader packs, and a hardware GPU on Windows or macOS.
+The core renderer's output matches the legacy renderer's in a screenshot of the same world. No driver errors were
+reported on either machine. Not yet run on 1.7.10: OptiFine, shader packs, and a hardware GPU on Windows.
 
 The core renderer (the LWJGL 3 default, see [core renderer](core-renderer.md)) boots into a world with no driver
 errors on Windows (NVIDIA), Linux (Mesa, in CI) and macOS (Apple M2), with OptiFine and with the BSL, Complementary
