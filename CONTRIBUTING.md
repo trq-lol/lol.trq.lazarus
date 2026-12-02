@@ -10,6 +10,7 @@
   ```sh
   ./gradlew :harness:runLazarus17 -Pmixin
   ./gradlew :harness:runLazarus25 -Pmixin -PjvmArgs=-Dlazarus.smoke.world=true
+  ./gradlew :harness:runLazarus25 -Pmixin -Pmc=1.7.10 -PjvmArgs=-Dlazarus.smoke.world=true
   ```
 
   and, if you have an OptiFine 1.8.9 jar, again with `-Poptifine=<path>`. Never commit OptiFine.

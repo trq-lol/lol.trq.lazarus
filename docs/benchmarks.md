@@ -19,7 +19,7 @@ run only.
 ./gradlew :harness:runLwjgl3_25 -PjvmArgs="-Dlazarus.smoke.bench=60 -Dlazarus.gl=compat"   # LWJGL 3, legacy renderer
 ```
 
-Add `-Poptifine=/path/OptiFine.jar` for OptiFine and `-PshaderPack=/path/pack.zip` for a shader pack.
+Add `-Pmc=1.7.10` for Forge 1.7.10 (not benchmarked yet; every figure below is 1.8.9), `-Poptifine=/path/OptiFine.jar` for OptiFine and `-PshaderPack=/path/pack.zip` for a shader pack.
 `-Dlazarus.smoke.benchDebug=true` keeps the F3 screen open. Runs on one machine vary by up to 25%, so compare several
 runs of each configuration and only compare runs from the same machine.
 
