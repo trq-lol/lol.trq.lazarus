@@ -40,6 +40,14 @@ final class Lwjgl3Patches {
             {"glMultMatrix", "(" + FB + ")V"},
             {"glTexEnv", "(II" + FB + ")V"},
             {"glTexGen", "(II" + FB + ")V"},
+            {"glVertexPointer", "(II" + FB + ")V"},
+            {"glColorPointer", "(IZI" + BB + ")V"},
+            {"glNormalPointer", "(I" + BB + ")V"},
+            {"glTexCoordPointer", "(II" + FB + ")V"},
+            {"glTexCoordPointer", "(IILjava/nio/ShortBuffer;)V"},
+        }));
+        patches.add(aliases("org/lwjgl/opengl/ARBOcclusionQuery", GL2, "ARBOcclusionQuery", new String[][] {
+            {"glGetQueryObjectuARB", "(II" + IB + ")V"}
         }));
         patches.add(aliases("org/lwjgl/opengl/GL20", GL2, "GL20", uniforms("glShaderSource", "glUniform", "")));
         patches.add(aliases(
