@@ -23,8 +23,9 @@ Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
 | Java | LWJGL | Renderer | Forge only | + Mixin 0.7.11 mod | World | Where |
 |------|-------|----------|-----------|--------------------|-------|-------|
 | 17, 21, 25 | 2.9.1 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
-| 25 | 2.9.1 | legacy, stock class path with no agent | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
-| 25 | 3 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 21, 25 | 2.9.1 | legacy, stock class path with no agent | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 17, 21, 25 | 3 | legacy | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
+| 25 | 3 | core, stock class path with no agent | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 17, 21 | 3 | core | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | core, with a post shader and the hurt tint | ✔ | ✔ | ✔ | Linux, Xvfb with software OpenGL |
 | 25 | 3 | core, with the hurt tint | ✔ | ✔ | ✔ | macOS 26.5, Apple M2 |
