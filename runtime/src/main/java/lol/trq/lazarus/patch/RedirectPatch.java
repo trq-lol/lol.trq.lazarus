@@ -8,7 +8,8 @@ import org.objectweb.asm.Opcodes;
 /**
  * Redirects every call to one method to a static replacement.
  *
- * <p>A static call keeps its descriptor. A virtual call becomes a static call whose first parameter is the receiver.
+ * <p>A static call keeps its descriptor. A virtual or interface call becomes a static call whose first parameter is
+ * the receiver.
  */
 public final class RedirectPatch extends InvokeRewritePatch {
     private final String name;
@@ -25,7 +26,7 @@ public final class RedirectPatch extends InvokeRewritePatch {
      *
      * @param name a short name for logs
      * @param targets the internal names of the classes to patch
-     * @param opcode {@code INVOKESTATIC} or {@code INVOKEVIRTUAL}, the call to match
+     * @param opcode {@code INVOKESTATIC}, {@code INVOKEVIRTUAL} or {@code INVOKEINTERFACE}, the call to match
      * @param owner the internal name of the called method's class
      * @param method the called method's name
      * @param descriptor the called method's descriptor

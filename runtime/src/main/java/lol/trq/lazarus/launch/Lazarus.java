@@ -34,7 +34,9 @@ public final class Lazarus {
      * Packages the launch class loader leaves to its parent. LaunchWrapper's defaults cover {@code java.} and {@code
      * sun.}; on Java 9 and newer the JDK also defines classes in these packages through the platform class loader,
      * which the launch class loader cannot reach on its own. Lazarus's runtime packages load once, from the
-     * application class loader, because patched FML code on both sides of that boundary calls into them.
+     * application class loader, because patched FML code on both sides of that boundary calls into them. ASM loads
+     * once for the same reason: the hooks hand ASM types across that boundary. Forge 1.8 excludes it itself; Forge
+     * 1.7.10 does not.
      */
     static final List<String> PLATFORM_EXCLUSIONS = List.of(
             "javax.",
@@ -43,6 +45,7 @@ public final class Lazarus {
             "org.w3c.dom.",
             "org.xml.sax.",
             "org.ietf.jgss.",
+            "org.objectweb.asm.",
             "lol.trq.lazarus.agent.",
             "lol.trq.lazarus.compat.",
             "lol.trq.lazarus.launch.",
