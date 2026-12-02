@@ -96,7 +96,7 @@ copies of Apache Commons Compress and Gson; see [NOTICE](NOTICE.md).
 
 ## Security
 
-**Log4Shell.** Minecraft 1.8.9 ships Log4j 2.0-beta9. Lazarus stops it interpolating log messages and makes JNDI
+**Log4Shell.** Minecraft 1.8.9 and 1.7.10 ship Log4j 2.0-beta9. Lazarus stops it interpolating log messages and makes JNDI
 lookups resolve to nothing. Every CI run logs a real exploit string and checks that nothing happens.
 
 **Java4Shell** (CVE-2026-114938) is a bug in modern JVMs that Java 8 never had. Lazarus always turns off the
