@@ -35,11 +35,13 @@ Minecraft 1.7.10 and Forge 10.13.4.1614, booted the same way with `-Pmc=1.7.10`.
 | 25 | 2.9.1 | legacy, OptiFine HD U E7 | ✔ | ✔ | ✔ | Windows 10, NVIDIA RTX 4070 |
 | 25 | 3 | legacy and core, OptiFine HD U E7 | ✔ | | ✔ | Windows 10, NVIDIA RTX 4070 |
 | 25 | 2.9.1, 3 | legacy and core, OptiFine HD U E7 with BSL 10.1.8 | ✔ | | ✔ | Windows 10, NVIDIA RTX 4070 |
+| 23 | 3 | legacy and core, OptiFine HD U E7, with and without BSL 10.1.8 | ✔ | | ✔ | macOS 26.5, Apple silicon |
 
 The core renderer's output matches the legacy renderer's in a screenshot of the same world. No driver errors were
 reported on any machine. The profiles the installer writes for Forge 1.7.10, on LWJGL 2 and on LWJGL 3, were
 launched with `runProfile` from a directory whose path contains a space. With OptiFine and BSL the core renderer's
-screenshot matches the legacy renderer's. OptiFine E7 logs `Invalid enum at pre-final` every frame with BSL; stock
+screenshot matches the legacy renderer's on Windows; on macOS the legacy renderer's OpenGL 2.1 cannot compile two of
+BSL's programs, so only the core renderer draws shadows. OptiFine E7 logs `Invalid enum at pre-final` every frame with BSL; stock
 Forge on Java 8 logs the same. Complementary Reimagined refuses OptiFine on 1.7.10 and asks for Angelica, on every
 renderer. Not yet run on 1.7.10: mods other than the test mods.
 

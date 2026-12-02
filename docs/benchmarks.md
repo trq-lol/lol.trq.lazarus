@@ -60,6 +60,18 @@ legacy renderer.
 On the core renderer Forge 1.7.10 measures about 8% below 1.8.9, with overlapping runs; on the legacy renderer it
 measures 6% above. Both allocate less on 1.7.10. The core renderer is about twice as fast as the legacy one for
 either version. Compare these with each other, not with the MacBook Air figures above.
+
+Forge 1.7.10 with OptiFine HD U E7 on a second Apple silicon Mac (Mac14,15, macOS 26.5, Java 23), two 30 second
+runs each, mean frame rate:
+
+| | Core renderer | Legacy OpenGL 2.1 |
+|---|---:|---:|
+| Vanilla | 181 fps | 102 fps |
+| OptiFine | 257 fps | 137 fps |
+| OptiFine with BSL 10.1.8 | 30 fps | 17 fps; `gbuffers_basic` and `shadow` do not compile |
+
+As with 1.8.9, BSL only compiles in full on the core renderer on macOS.
+
 ## Windows
 
 Windows 10, NVIDIA RTX 4070, Java 25.0.4, 1280×720, render distance 8.
