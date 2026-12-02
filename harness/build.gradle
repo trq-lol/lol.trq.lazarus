@@ -30,6 +30,9 @@ def registerRun = { String name, String mode, int javaVersion, boolean lwjgl3 = 
         def mods = [smokeJar.get().archiveFile.get().asFile.absolutePath]
         if (project.hasProperty('mixin')) mods << smokeMixinJar.get().archiveFile.get().asFile.absolutePath
         if (project.hasProperty('optifine')) mods << file(project.property('optifine')).absolutePath
+        if (project.hasProperty('mods')) {
+            project.property('mods').toString().split(',').each { if (it) mods << file(it).absolutePath }
+        }
         doFirst {
             args = [
                 "java=${launcher.get().executablePath.asFile.absolutePath}",

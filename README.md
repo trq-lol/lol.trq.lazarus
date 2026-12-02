@@ -135,7 +135,8 @@ Boot the game through Lazarus (the window starts muted and closes itself):
 ```
 
 `-PjvmArgs="-Dlazarus.smoke.world=true -Dlazarus.smoke.screenshot=true"` also loads a world and saves a screenshot to
-`harness/build/run/<task>/screenshots`. `-PshaderPack=<zip>` installs and selects a shader pack.
+`harness/build/run/<task>/screenshots`. `-PshaderPack=<zip>` installs and selects a shader pack, and
+`-Pmods=<jar>,<jar>` adds other mods.
 
 ## For AI agents
 
