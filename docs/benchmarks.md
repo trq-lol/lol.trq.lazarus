@@ -49,15 +49,15 @@ comparable.
 
 ### Forge 1.7.10 and 1.8.9
 
-Mac mini M2, macOS 26.5, Java 25.0.5, vanilla, core renderer, 30 second runs, two runs each.
+Mac mini M2, macOS 26.5, Java 25.0.5, vanilla, core renderer, 30 second runs, four runs each.
 
-| | Run 1 | Run 2 | Mean | p50 | p99 | Collections per run |
-|---|---:|---:|---:|---:|---:|---:|
-| Forge 1.8.9 | 212 fps | 214 fps | 213 fps | 3.9 ms | 9.3 ms | 45 (81 ms) |
-| Forge 1.7.10 | 192 fps | 175 fps | 184 fps | 4.8 ms | 10.7 ms | 11 (22 ms) |
+| | Mean | Range | p50 | p99 | Collections per run |
+|---|---:|---:|---:|---:|---:|
+| Forge 1.8.9 | 205 fps | 191 to 214 fps | 4.1 ms | 10.1 ms | 46 (82 ms) |
+| Forge 1.7.10 | 188 fps | 175 to 193 fps | 4.6 ms | 10.4 ms | 10 (18 ms) |
 
-Forge 1.7.10 measures about 14% below 1.8.9 on the core renderer on this machine, and allocates less. Compare the
-two with each other, not with the MacBook Air figures above.
+Forge 1.7.10 measures about 8% below 1.8.9 on the core renderer on this machine, with overlapping runs, and
+allocates less. Compare the two with each other, not with the MacBook Air figures above.
 ## Windows
 
 Forge 1.8.9 only; 1.7.10 has not been benchmarked on Windows.
