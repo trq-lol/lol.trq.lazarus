@@ -2,6 +2,7 @@
 package lol.trq.lazarus.patch;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,6 +16,10 @@ public final class Patches {
     static final String LEGACY_ASM = "lol/trq/lazarus/compat/LegacyAsm";
     static final String HOOKS = "lol/trq/lazarus/compat/ForgeHooks";
     static final String ENUM_HELPER = "net/minecraftforge/common/util/EnumHelper";
+    static final String LIBRARIES = "lol/trq/lazarus/compat/Libraries";
+
+    /** The packages FML lives in: {@code cpw/mods/fml/} up to Forge 1.7.10, {@code net/minecraftforge/fml/} from 1.8. */
+    static final List<String> FML_ROOTS = List.of("net/minecraftforge/fml/", "cpw/mods/fml/");
 
     private Patches() {}
 
@@ -30,23 +35,39 @@ public final class Patches {
     }
 
     private static List<ClassPatch> base() {
-        return List.of(
+        List<ClassPatch> patches = new ArrayList<>(List.of(
                 mixinModernAsm(),
                 asmApiLevel(),
                 pack200(),
                 lenientAsmTypes(),
                 nullSafeSuperType(),
                 launcherLibraries(),
-                commonsLangJavaVersion(),
-                holderRefs("net/minecraftforge/fml/common/registry/ObjectHolderRef"),
-                holderRefs("net/minecraftforge/fml/common/registry/ItemStackHolderRef"),
+                classPathLibraries(),
+                commonsLangJavaVersion()));
+        for (String fml : FML_ROOTS) {
+            patches.add(holderRefs(fml + "common/registry/ObjectHolderRef"));
+            patches.add(holderRefs(fml + "common/registry/ItemStackHolderRef"));
+        }
+        patches.addAll(List.of(
                 enumHelperSetup(),
                 enumHelperFieldWrites(),
                 securityManager(),
                 systemClassPath(),
                 mixinClassBytes(),
                 log4jMessageLookups(),
-                log4jJndi());
+                log4jJndi()));
+        return patches;
+    }
+
+    /** {@return the internal names of the given FML classes under each of FML's package roots} */
+    static Set<String> fml(String... classes) {
+        Set<String> names = new LinkedHashSet<>();
+        for (String root : FML_ROOTS) {
+            for (String name : classes) {
+                names.add(root + name);
+            }
+        }
+        return names;
     }
 
     /**
@@ -56,7 +77,7 @@ public final class Patches {
     static ClassPatch pack200() {
         return new RemapPatch(
                 "pack200",
-                Set.of("net/minecraftforge/fml/common/patcher/ClassPatchManager"),
+                fml("common/patcher/ClassPatchManager"),
                 Map.of("java/util/jar/Pack200", PACK200, "java/util/jar/Pack200$Unpacker", PACK200 + "$Unpacker"));
     }
 
@@ -67,12 +88,12 @@ public final class Patches {
     static ClassPatch lenientAsmTypes() {
         return new RedirectPatch(
                 "lenient-asm-types",
-                Set.of(
-                        "net/minecraftforge/fml/common/ModContainerFactory",
-                        "net/minecraftforge/fml/common/asm/ASMTransformerWrapper",
-                        "net/minecraftforge/fml/common/asm/transformers/EventSubscriptionTransformer",
-                        "net/minecraftforge/fml/common/discovery/asm/ASMModParser",
-                        "net/minecraftforge/fml/common/discovery/asm/ModAnnotation"),
+                fml(
+                        "common/ModContainerFactory",
+                        "common/asm/ASMTransformerWrapper",
+                        "common/asm/transformers/EventSubscriptionTransformer",
+                        "common/discovery/asm/ASMModParser",
+                        "common/discovery/asm/ModAnnotation"),
                 Opcodes.INVOKESTATIC,
                 "org/objectweb/asm/Type",
                 "getType",
@@ -86,14 +107,14 @@ public final class Patches {
      * Covers Forge and FML, Mixin 0.7, and OptiFine's transformer.
      */
     static ClassPatch asmApiLevel() {
-        return new AsmApiPatch(Set.of("net/minecraftforge/", "org/spongepowered/", "optifine/"));
+        return new AsmApiPatch(Set.of("net/minecraftforge/", "cpw/mods/fml/", "org/spongepowered/", "optifine/"));
     }
 
     /** FML reads the super type of every class it scans; {@code module-info} has none. */
     static ClassPatch nullSafeSuperType() {
         return new RedirectPatch(
                 "null-safe-super-type",
-                Set.of("net/minecraftforge/fml/common/discovery/asm/ASMModParser"),
+                fml("common/discovery/asm/ASMModParser"),
                 Opcodes.INVOKEVIRTUAL,
                 "org/objectweb/asm/Type",
                 "equals",
@@ -112,8 +133,24 @@ public final class Patches {
                 "net/minecraftforge/fml/common/ModClassLoader",
                 "isDefaultLibrary",
                 "(Ljava/io/File;)Z",
-                "lol/trq/lazarus/compat/Libraries",
+                LIBRARIES,
                 "isLibrary");
+    }
+
+    /**
+     * The same scan in Forge 1.7.10, which has no {@code isDefaultLibrary}: its mod discoverer looks each class path
+     * jar's file name up in a list of known libraries.
+     */
+    static ClassPatch classPathLibraries() {
+        return new RedirectPatch(
+                "class-path-libraries",
+                Set.of("cpw/mods/fml/common/discovery/ModDiscoverer"),
+                Opcodes.INVOKEINTERFACE,
+                "java/util/List",
+                "contains",
+                "(Ljava/lang/Object;)Z",
+                LIBRARIES,
+                "isKnownLibrary");
     }
 
     /**
@@ -170,7 +207,7 @@ public final class Patches {
     static ClassPatch securityManager() {
         return new RedirectPatch(
                 "no-security-manager",
-                Set.of("net/minecraftforge/fml/common/launcher/FMLTweaker"),
+                fml("common/launcher/FMLTweaker"),
                 Opcodes.INVOKESTATIC,
                 "java/lang/System",
                 "setSecurityManager",
@@ -186,7 +223,7 @@ public final class Patches {
     static ClassPatch systemClassPath() {
         return new RedirectPatch(
                 "system-class-path",
-                Set.of("net/minecraftforge/fml/relauncher/CoreModManager"),
+                fml("relauncher/CoreModManager"),
                 Opcodes.INVOKEVIRTUAL,
                 "java/lang/reflect/Method",
                 "invoke",

@@ -15,9 +15,11 @@ import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -114,6 +116,18 @@ class CompatTest {
         assertTrue(Libraries.isLibrary(new File("lol.trq.lazarus-0.1.0.jar")));
         assertFalse(Libraries.isLibrary(new File("OptiFine_1.8.9_HD_U_M5.jar")));
         assertFalse(Libraries.isLibrary(new File("asm-9.11.1.txt")));
+    }
+
+    @Test
+    void knownLibrariesIncludeFmlsListAndClassPathLibraries() {
+        String asm = Stream.of(System.getProperty("java.class.path").split(File.pathSeparator))
+                .map(path -> new File(path).getName())
+                .filter(name -> name.startsWith("asm-") && name.endsWith(".jar"))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(Libraries.isKnownLibrary(List.of("guava-17.0.jar"), "guava-17.0.jar"));
+        assertTrue(Libraries.isKnownLibrary(List.of(), asm));
+        assertFalse(Libraries.isKnownLibrary(List.of("guava-17.0.jar"), "SomeMod-1.7.10.jar"));
     }
 
     @Test

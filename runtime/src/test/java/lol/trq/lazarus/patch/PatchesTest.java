@@ -39,6 +39,10 @@ class PatchesTest {
             return file.getName().endsWith(".jar");
         }
 
+        public static boolean containsOrIsB(List<?> list, Object value) {
+            return list.contains(value) || "b".equals(value);
+        }
+
         public static boolean isModern(String version) {
             return version.equals("17");
         }
@@ -133,6 +137,50 @@ class PatchesTest {
                 .apply(name, bytes);
         Method f = new Bytecode.Loader().define(name, patched).getMethod("f", String.class);
         assertEquals(-5, f.invoke(null, "hello"));
+    }
+
+    @Test
+    void redirectInterfaceCallPassesReceiver() throws Exception {
+        String name = "test/CallsContains";
+        String desc = "(Ljava/util/List;Ljava/lang/Object;)Z";
+        byte[] bytes = Bytecode.staticMethod(name, "java/lang/Object", "f", desc, mv -> {
+            mv.visitVarInsn(Opcodes.ALOAD, 0);
+            mv.visitVarInsn(Opcodes.ALOAD, 1);
+            mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, "java/util/List", "contains", "(Ljava/lang/Object;)Z", true);
+            mv.visitInsn(Opcodes.IRETURN);
+        });
+        byte[] patched = new RedirectPatch(
+                        "t",
+                        Set.of(name),
+                        Opcodes.INVOKEINTERFACE,
+                        "java/util/List",
+                        "contains",
+                        "(Ljava/lang/Object;)Z",
+                        HOOKS,
+                        "containsOrIsB")
+                .apply(name, bytes);
+        Method f = new Bytecode.Loader().define(name, patched).getMethod("f", List.class, Object.class);
+        assertEquals(true, f.invoke(null, List.of("a"), "a"));
+        assertEquals(true, f.invoke(null, List.of("a"), "b"));
+        assertEquals(false, f.invoke(null, List.of("a"), "c"));
+    }
+
+    @Test
+    void patchesCoverBothFmlGenerations() {
+        for (String root : List.of("net/minecraftforge/fml/", "cpw/mods/fml/")) {
+            for (String target : List.of(
+                    "common/patcher/ClassPatchManager",
+                    "common/launcher/FMLTweaker",
+                    "relauncher/CoreModManager",
+                    "common/registry/ObjectHolderRef",
+                    "common/registry/ItemStackHolderRef",
+                    "common/discovery/asm/ASMModParser")) {
+                assertTrue(Patches.all().stream().anyMatch(p -> p.matches(root + target)), root + target);
+            }
+        }
+        assertTrue(Patches.all().stream()
+                .anyMatch(p -> p.name().equals("class-path-libraries")
+                        && p.matches("cpw/mods/fml/common/discovery/ModDiscoverer")));
     }
 
     @Test
