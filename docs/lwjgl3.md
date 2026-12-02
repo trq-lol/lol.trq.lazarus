@@ -1,7 +1,8 @@
 # LWJGL 3
 
-Minecraft 1.8.9 is written against LWJGL 2.9.4, and 1.7.10 against 2.9.1. Lazarus can run it on LWJGL 3 instead, for native Apple silicon
-support, GLFW windowing and input, and correct high-DPI scaling. It is optional: the default install keeps LWJGL 2.
+Minecraft 1.8.9 is written against LWJGL 2.9.4, and 1.7.10 against 2.9.1. Lazarus can run them on LWJGL 3 instead, for
+native Apple silicon support, GLFW windowing and input, and correct high-DPI scaling. It is optional: the default
+install keeps LWJGL 2.
 
 On LWJGL 3 the game renders through the [core renderer](core-renderer.md), an OpenGL 4.1 core profile, by default.
 
@@ -13,8 +14,8 @@ The switch has to cover the whole game: Minecraft, Forge, OptiFine and every mod
 
 ## What Lazarus provides
 
-The LWJGL 2 API surface used by Minecraft 1.8.9 and 1.7.10, Forge 11.15.1.2318 and 10.13.4.1614, OptiFine HD U M5 and paulscode's OpenAL library
-was measured class by class against LWJGL 3.4.3:
+The LWJGL 2 API surface used by Minecraft 1.8.9 and 1.7.10, Forge 11.15.1.2318 and 10.13.4.1614, OptiFine HD U M5 and
+paulscode's OpenAL library was measured class by class against LWJGL 3.4.3:
 
 | | References |
 |---|---|

@@ -11,9 +11,9 @@ A runtime for Minecraft Forge 1.8.9 and 1.7.10 on modern Java, with optional LWJ
 
 </div>
 
-Forge 1.8.9 and 1.7.10 were written for Java 8, and on anything newer they crash before the window opens. Lazarus is a single
-jar that runs it on Java 17, 21 and 25 without changing Minecraft, Forge or your mods. OptiFine and Mixin 0.7 mods
-keep working.
+Forge 1.8.9 and 1.7.10 were written for Java 8, and on anything newer they crash before the window opens. Lazarus is a
+single jar that runs them on Java 17, 21 and 25 without changing Minecraft, Forge or your mods. OptiFine and Mixin 0.7
+mods keep working.
 
 - **A modern JVM.** Current garbage collectors, TLS and security updates, with the same game and mods.
 - **LWJGL 3.** Native Apple silicon, GLFW windowing and input, and correct high-DPI scaling.
@@ -96,8 +96,8 @@ copies of Apache Commons Compress and Gson; see [NOTICE](NOTICE.md).
 
 ## Security
 
-**Log4Shell.** Minecraft 1.8.9 and 1.7.10 ship Log4j 2.0-beta9. Lazarus stops it interpolating log messages and makes JNDI
-lookups resolve to nothing. Every CI run logs a real exploit string and checks that nothing happens.
+**Log4Shell.** Minecraft 1.8.9 and 1.7.10 ship Log4j 2.0-beta9. Lazarus stops it interpolating log messages and makes
+JNDI lookups resolve to nothing. Every CI run logs a real exploit string and checks that nothing happens.
 
 **Java4Shell** (CVE-2026-114938) is a bug in modern JVMs that Java 8 never had. Lazarus always turns off the
 affected Base64 intrinsic.

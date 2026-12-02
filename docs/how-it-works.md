@@ -1,8 +1,8 @@
 # How Lazarus works
 
-Forge 1.8.9, like 1.7.10, assumes Java 8 in three ways: it reaches into JDK internals, it relies on JDK APIs that were later
-removed, and it relies on ASM 5 behaviour. Lazarus answers each at the point where it breaks, without changing any
-file on disk.
+Forge 1.8.9, like 1.7.10, assumes Java 8 in three ways: it reaches into JDK internals, it relies on JDK APIs that were
+later removed, and it relies on ASM 5 behaviour. Lazarus answers each at the point where it breaks, without changing
+any file on disk.
 
 ## Launch sequence
 
@@ -118,5 +118,5 @@ child's status. Set `-Dlazarus.noRelaunch=true` to turn it off.
 ```
 
 `-XX:-UseBASE64Intrinsics` works around Java4Shell (CVE-2026-114938); see [security.md](security.md). The bootstrap
-relaunches when it is missing. LWJGL 2 loads native libraries and uses `sun.misc.Unsafe`, which Java 24+ warns about. The first flag lets Java 17
-and 21 ignore the option they do not know.
+relaunches when it is missing. LWJGL 2 loads native libraries and uses `sun.misc.Unsafe`, which Java 24+ warns about.
+The first flag lets Java 17 and 21 ignore the option they do not know.
