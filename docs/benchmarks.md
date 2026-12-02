@@ -19,7 +19,8 @@ run only.
 ./gradlew :harness:runLwjgl3_25 -PjvmArgs="-Dlazarus.smoke.bench=60 -Dlazarus.gl=compat"   # LWJGL 3, legacy renderer
 ```
 
-Add `-Pmc=1.7.10` for Forge 1.7.10 (not benchmarked yet; every figure below is 1.8.9), `-Poptifine=/path/OptiFine.jar` for OptiFine and `-PshaderPack=/path/pack.zip` for a shader pack.
+Add `-Pmc=1.7.10` for Forge 1.7.10, `-Poptifine=/path/OptiFine.jar` for OptiFine and `-PshaderPack=/path/pack.zip` for a
+shader pack. Figures are for Forge 1.8.9 unless a table says otherwise.
 `-Dlazarus.smoke.benchDebug=true` keeps the F3 screen open. Runs on one machine vary by up to 25%, so compare several
 runs of each configuration and only compare runs from the same machine.
 
@@ -46,7 +47,21 @@ Apple's OpenGL 2.1 only accepts GLSL 1.20, which is why packs lose programs on t
 compiles all of them, so on Sildur's it does more work than the legacy renderer and the two are not directly
 comparable.
 
+### Forge 1.7.10 and 1.8.9
+
+Mac mini M2, macOS 26.5, Java 25.0.5, vanilla, core renderer, 30 second runs, one run each.
+
+| | fps | p50 | p99 | 1% low | Collections |
+|---|---:|---:|---:|---:|---:|
+| Forge 1.8.9 | 212 fps | 3.90 ms | 9.71 ms | 75 fps | 45 (82 ms) |
+| Forge 1.7.10 | 192 fps | 4.55 ms | 10.11 ms | 83 fps | 10 (21 ms) |
+
+The two are within the run-to-run noise of this method. Compare them with each other, not with the MacBook Air
+figures above.
+
 ## Windows
+
+Forge 1.8.9 only; 1.7.10 has not been benchmarked on Windows.
 
 Windows 10, NVIDIA RTX 4070, Java 25.0.4, 1280×720, render distance 8.
 
