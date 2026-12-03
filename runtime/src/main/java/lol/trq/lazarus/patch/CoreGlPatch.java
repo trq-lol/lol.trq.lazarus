@@ -143,7 +143,7 @@ final class CoreGlPatch extends InvokeRewritePatch {
             System.err.println("[lazarus] core renderer: " + m + " is not emulated and will fail on a core profile");
         }
         // Any other OpenGL call may depend on, or change, state that pending batched draws were built with.
-        out.visitMethodInsn(Opcodes.INVOKESTATIC, EMULATOR, "flush", "()V", false);
+        out.visitMethodInsn(Opcodes.INVOKESTATIC, EMULATOR, "foreignCall", "()V", false);
         out.visitMethodInsn(op, o, m, desc, false);
         return true;
     }
