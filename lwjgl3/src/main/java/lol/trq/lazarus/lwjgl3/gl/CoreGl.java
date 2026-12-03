@@ -134,6 +134,7 @@ public final class CoreGl {
         final Thread owner = Thread.currentThread();
         /** The current value last set for each emulator attribute, by index into LOCATIONS; a valid bit per index. */
         final float[][] constValue = new float[5][4];
+
         int constValid;
         StreamBuffer stream;
         int contextVao;
