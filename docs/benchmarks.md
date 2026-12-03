@@ -96,12 +96,12 @@ table above predates a harness fix and some of its runs had VBOs on.
 | Stock Forge on Java 8, LWJGL 2 | 743 fps | 1.13 ms | | |
 | LWJGL 2 | 730 fps | 1.19 ms | 488 fps | 1.93 ms |
 | LWJGL 3, legacy renderer | 746 fps | 1.16 ms | 739 fps | 1.28 ms |
-| LWJGL 3, core renderer | 434 fps (509, 360) | 1.90 ms | 902 fps | 1.06 ms |
+| LWJGL 3, core renderer, 0.5.0 | 434 fps (509, 360) | 1.90 ms | 902 fps | 1.06 ms |
+| LWJGL 3, core renderer, 0.5.1 | 627 fps | 1.24 ms | 888 fps | 1.07 ms |
 
-Lazarus on Java 25 matches stock Forge 1.7.10 on Java 8. On the core renderer 1.7.10 is slower than its legacy
-renderer and varies between runs. In a profile it rebuilds chunk display lists on the main thread throughout the
-run, which the core renderer records into vertex buffers; the cause of the gap is not pinned down yet. On Windows
-with LWJGL 3, `-Dlazarus.gl=compat` is the faster choice for 1.7.10 without OptiFine.
+Lazarus on Java 25 matches stock Forge 1.7.10 on Java 8. Minecraft 1.7.10's models draw each face separately, so its
+display lists replay up to twice the draw calls of 1.8.9. 0.5.1 joins them into one draw where it can; on the core
+renderer 1.7.10 is now about 12% below the legacy renderer (709 fps in the same session).
 
 Forge 1.7.10 with OptiFine HD U E7, same method:
 
@@ -110,9 +110,11 @@ Forge 1.7.10 with OptiFine HD U E7, same method:
 | Stock Forge on Java 8, LWJGL 2 | 1212 fps | 92 fps |
 | LWJGL 2 | 1147 fps | 92 fps (one run of 244 fps left out) |
 | LWJGL 3, legacy renderer | 1149 fps | 90 fps |
-| LWJGL 3, core renderer | 912 fps (1033, 791) | 117 fps |
+| LWJGL 3, core renderer, 0.5.0 | 912 fps (1033, 791) | 117 fps |
+| LWJGL 3, core renderer, 0.5.1 | 1011 fps | |
 
-With BSL the core renderer is about 25% faster than every other configuration.
+With BSL the core renderer is about 25% faster than every other configuration. Forge 1.8.9 with OptiFine HD U M5 on
+the core renderer measures 2924 fps on 0.5.1.
 
 ## Garbage collectors
 
