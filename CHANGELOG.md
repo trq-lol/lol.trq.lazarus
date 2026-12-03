@@ -3,13 +3,14 @@
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.1] - 2026-12-03
 
 ### Changed
 
 - Core renderer: back-to-back mesh draws in a display list are joined into one draw, and constant attribute values
   and index buffer bindings are only set when they change. Minecraft 1.7.10 draws each model face separately; on an
-  M2 it runs 13% faster (12% with OptiFine E7), 1.8.9 3 to 5%. `-Dlazarus.gl.noMerge=true` turns the joining off.
+  M2 it runs 13% faster (12% with OptiFine E7), on an RTX 4070 44% faster
+  (11% with OptiFine E7); 1.8.9 3 to 5%. `-Dlazarus.gl.noMerge=true` turns the joining off.
 
 ## [0.5.0] - 2026-12-02
 
