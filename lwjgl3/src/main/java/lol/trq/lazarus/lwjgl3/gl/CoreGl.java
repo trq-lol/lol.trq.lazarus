@@ -132,6 +132,9 @@ public final class CoreGl {
      */
     private static final class Binding {
         final Thread owner = Thread.currentThread();
+        /** The current value last set for each emulator attribute, by index into LOCATIONS; a valid bit per index. */
+        final float[][] constValue = new float[5][4];
+        int constValid;
         StreamBuffer stream;
         int contextVao;
         boolean modVaoBound;
@@ -263,6 +266,8 @@ public final class CoreGl {
         b().driverCaps.clear();
         Arrays.fill(b().boundTextures, 0);
         b().viewportKnown = false;
+        b().constValid = 0;
+        elementEpoch++;
     }
 
     static void bindVertexArray(int vao) {
@@ -295,6 +300,9 @@ public final class CoreGl {
             b().gameArrayBuffer = buffer;
             bindArrayBuffer(buffer);
         } else {
+            if (target == GL15C.GL_ELEMENT_ARRAY_BUFFER) {
+                elementEpoch++;
+            }
             GL15C.glBindBuffer(target, buffer);
         }
     }
@@ -306,6 +314,7 @@ public final class CoreGl {
     /** Mods that bind their own vertex arrays go through here, so the emulator's binding cache stays true. */
     public static void glBindVertexArray(int array) {
         flush();
+        b().constValid = 0;
         b().modVaoBound = array != 0 && array != b().contextVao;
         bindVertexArray(array);
     }
@@ -1129,7 +1138,7 @@ public final class CoreGl {
             int offset = b().rawLayout[i * 3];
             if (offset < 0) {
                 GL20C.glDisableVertexAttribArray(loc);
-                constant(loc);
+                constant(i, loc);
                 continue;
             }
             int type = b().rawLayout[i * 3 + 2];
@@ -1414,7 +1423,7 @@ public final class CoreGl {
             int loc = LOCATIONS[i];
             if (!a.enabled) {
                 GL20C.glDisableVertexAttribArray(loc);
-                constant(loc);
+                constant(i, loc);
                 continue;
             }
             if (a.memory != null) {
@@ -1481,9 +1490,12 @@ public final class CoreGl {
     /** Sets the current value of every attribute in {@code mask} that is not read from an array. */
     static void constants(int mask) {
         for (int i = 0; i < LOCATIONS.length; i++) {
-            if ((mask & (1 << i)) != 0) constant(LOCATIONS[i]);
+            if ((mask & (1 << i)) != 0) constant(i, LOCATIONS[i]);
         }
     }
+
+    /** Bumped whenever an element buffer binding may have changed in some vertex array, so meshes rebind theirs. */
+    static int elementEpoch;
 
     private static long align(long bytes) {
         return (bytes + 15) & ~15L;
@@ -1493,15 +1505,59 @@ public final class CoreGl {
         return (location == Shader.COLOR || location == Shader.NORMAL) && type != GL_FLOAT;
     }
 
-    private static void constant(int location) {
+    /** Sets an attribute's current value, unless the value last set is still current. */
+    private static void constant(int index, int location) {
+        float x, y, z, w;
         switch (location) {
-            case Shader.COLOR ->
-                GL20C.glVertexAttrib4f(location, b().color[0], b().color[1], b().color[2], b().color[3]);
-            case Shader.UV0 -> GL20C.glVertexAttrib4f(location, b().uv0[0], b().uv0[1], 0, 1);
-            case Shader.UV1 -> GL20C.glVertexAttrib4f(location, b().uv1[0], b().uv1[1], 0, 1);
-            case Shader.NORMAL -> GL20C.glVertexAttrib3f(location, b().normal[0], b().normal[1], b().normal[2]);
-            default -> {}
+            case Shader.COLOR -> {
+                x = b().color[0];
+                y = b().color[1];
+                z = b().color[2];
+                w = b().color[3];
+            }
+            case Shader.UV0 -> {
+                x = b().uv0[0];
+                y = b().uv0[1];
+                z = 0;
+                w = 1;
+            }
+            case Shader.UV1 -> {
+                x = b().uv1[0];
+                y = b().uv1[1];
+                z = 0;
+                w = 1;
+            }
+            case Shader.NORMAL -> {
+                x = b().normal[0];
+                y = b().normal[1];
+                z = b().normal[2];
+                w = 1;
+            }
+            default -> {
+                return;
+            }
         }
+        float[] last = b().constValue[index];
+        int bit = 1 << index;
+        if ((b().constValid & bit) != 0 && last[0] == x && last[1] == y && last[2] == z && last[3] == w) {
+            return;
+        }
+        last[0] = x;
+        last[1] = y;
+        last[2] = z;
+        last[3] = w;
+        b().constValid |= bit;
+        GL20C.glVertexAttrib4f(location, x, y, z, w);
+    }
+
+    /**
+     * Runs before every OpenGL call the emulator does not handle: draws the pending batch, and forgets the attribute
+     * values and element buffer bindings it set, which that call may change or leave undefined.
+     */
+    public static void foreignCall() {
+        flush();
+        b().constValid = 0;
+        elementEpoch++;
     }
 
     static int typeSize(int type) {
@@ -1630,10 +1686,44 @@ public final class CoreGl {
     public static void glEndList() {
         flush();
         if (b().recording instanceof ArrayList<Runnable> ops) {
+            if (MERGE_DRAWS) {
+                mergeDraws(ops);
+            }
             ops.trimToSize();
         }
         b().recording = null;
         b().executeWhileRecording = false;
+    }
+
+    private static final boolean MERGE_DRAWS = !Boolean.getBoolean("lazarus.gl.noMerge");
+
+    /**
+     * Joins runs of back-to-back mesh draws of quads or triangles in a just-compiled list into one draw. Nothing runs
+     * between them, so they draw with the same state; Minecraft 1.7.10's models draw each face separately.
+     */
+    private static void mergeDraws(ArrayList<Runnable> ops) {
+        int out = 0;
+        for (int i = 0, n = ops.size(); i < n; i++) {
+            Runnable op = ops.get(i);
+            if (out > 0
+                    && op instanceof StaticMesh.Draw d
+                    && ops.get(out - 1) instanceof StaticMesh.Draw prev
+                    && prev.mode() == d.mode()) {
+                int unit =
+                        switch (d.mode()) {
+                            case GL_QUADS -> 4;
+                            case GL11C.GL_TRIANGLES -> 3;
+                            default -> 0;
+                        };
+                StaticMesh joined = unit == 0 ? null : prev.mesh().join(d.mesh(), unit);
+                if (joined != null) {
+                    ops.set(out - 1, joined.draw(d.mode()));
+                    continue;
+                }
+            }
+            ops.set(out++, op);
+        }
+        ops.subList(out, ops.size()).clear();
     }
 
     public static void glCallList(int list) {
@@ -1776,11 +1866,22 @@ public final class CoreGl {
     }
 
     static void draw(int mode, int first, int count) {
+        draw(mode, first, count, ALL_ATTRIBUTES, true);
+    }
+
+    /**
+     * Draws; {@code arrays} names the emulator attributes read from arrays, whose current values the draw leaves
+     * undefined, and {@code bindIndices} whether the quad index buffer must be bound into the current vertex array.
+     */
+    static void draw(int mode, int first, int count, int arrays, boolean bindIndices) {
+        b().constValid &= ~arrays;
         switch (mode) {
             case GL_QUADS -> {
                 int quads = count / 4;
                 ensureQuadIndices(quads);
-                GL15C.glBindBuffer(GL15C.GL_ELEMENT_ARRAY_BUFFER, quadIbo);
+                if (bindIndices) {
+                    GL15C.glBindBuffer(GL15C.GL_ELEMENT_ARRAY_BUFFER, quadIbo);
+                }
                 GL32C.glDrawElementsBaseVertex(GL11C.GL_TRIANGLES, quads * 6, GL11C.GL_UNSIGNED_INT, 0L, first);
             }
             case GL_QUAD_STRIP -> GL11C.glDrawArrays(GL11C.GL_TRIANGLE_STRIP, first, count);

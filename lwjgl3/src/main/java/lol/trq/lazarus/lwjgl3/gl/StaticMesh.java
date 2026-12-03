@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 package lol.trq.lazarus.lwjgl3.gl;
 
+import java.util.Arrays;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL15C;
@@ -34,6 +35,8 @@ final class StaticMesh {
     private long extraBase;
     private int vao;
     private long context;
+    /** {@link CoreGl#elementEpoch} when the quad index buffer was last bound into {@link #vao}; -1 for never. */
+    private int indexEpoch = -1;
 
     StaticMesh(float[] data, int count, int perVertex, float[] extra, int[] genericLocations, int[] genericSizes) {
         this.pending = data;
@@ -42,6 +45,25 @@ final class StaticMesh {
         this.extra = extra;
         this.genericLocations = genericLocations;
         this.genericSizes = genericSizes;
+    }
+
+    /**
+     * Joins {@code next} onto this mesh when neither is uploaded yet, both read the same arrays, neither has generic
+     * attributes and both hold whole primitives of {@code unit} vertices; null when they cannot be joined.
+     */
+    StaticMesh join(StaticMesh next, int unit) {
+        if (pending == null
+                || next.pending == null
+                || perVertex != next.perVertex
+                || genericLocations.length != 0
+                || next.genericLocations.length != 0
+                || count % unit != 0
+                || next.count % unit != 0) {
+            return null;
+        }
+        float[] data = Arrays.copyOf(pending, pending.length + next.pending.length);
+        System.arraycopy(next.pending, 0, data, pending.length, next.pending.length);
+        return new StaticMesh(data, count + next.count, perVertex, extra, genericLocations, genericSizes);
     }
 
     Runnable draw(int mode) {
@@ -63,8 +85,10 @@ final class StaticMesh {
             pending = null;
             extra = null;
         }
+        boolean own = true;
         if (vao == 0) {
             vao = GL30C.glGenVertexArrays();
+            indexEpoch = -1;
             context = current;
             CoreGl.bindVertexArray(vao);
             CoreGl.bindArrayBuffer(vbo);
@@ -73,13 +97,18 @@ final class StaticMesh {
         } else if (context == current) {
             CoreGl.bindVertexArray(vao);
         } else {
+            own = false;
             CoreGl.bindContextVertexArray();
             CoreGl.bindArrayBuffer(vbo);
             CoreGl.bindInterleaved(0, perVertex);
             bindGenerics();
         }
         CoreGl.constants(~perVertex);
-        CoreGl.draw(mode, 0, count);
+        boolean bindIndices = !own || indexEpoch != CoreGl.elementEpoch;
+        CoreGl.draw(mode, 0, count, perVertex, bindIndices);
+        if (own && bindIndices && mode == CoreGl.GL_QUADS) {
+            indexEpoch = CoreGl.elementEpoch;
+        }
         CoreGl.finishDraw();
     }
 
